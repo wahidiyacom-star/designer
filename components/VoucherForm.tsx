@@ -219,8 +219,8 @@ export default function VoucherForm({ initial, suggestions }: { initial: Voucher
           />
         </div>
         <div className="col-md-3">
-          <label className="form-label">বইয়ের নাম (সাবজেক্ট)</label>
-          <input className="form-control" value={bookName} onChange={(e) => setBookName(e.target.value)} placeholder="বইয়ের নাম লিখুন" />
+          <label className="form-label">প্রজেক্ট / কাজের নাম</label>
+          <input className="form-control" value={bookName} onChange={(e) => setBookName(e.target.value)} placeholder="যেমন: বইয়ের প্রচ্ছদ, লোগো" />
         </div>
       </div>
 
@@ -241,7 +241,7 @@ export default function VoucherForm({ initial, suggestions }: { initial: Voucher
               ref={descRef}
               list="itemSuggestions"
               className="form-control"
-              placeholder="কাজের বিবরণ"
+              placeholder="সেবার বিবরণ (যেমন: লোগো ডিজাইন)"
               value={newItem.description}
               onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
             />
@@ -250,7 +250,7 @@ export default function VoucherForm({ initial, suggestions }: { initial: Voucher
             </datalist>
           </div>
           <div className="col-4 col-md-2">
-            <input inputMode="decimal" className="form-control" placeholder="পরিমাণ" value={newItem.qty} onChange={(e) => setNewItem({ ...newItem, qty: e.target.value })} />
+            <input inputMode="decimal" className="form-control" placeholder="পরিমাণ (পিস/পেজ)" value={newItem.qty} onChange={(e) => setNewItem({ ...newItem, qty: e.target.value })} />
           </div>
           <div className="col-4 col-md-2">
             <input inputMode="decimal" className="form-control" placeholder="দর" value={newItem.rate} onChange={(e) => setNewItem({ ...newItem, rate: e.target.value })} />

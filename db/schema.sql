@@ -13,7 +13,7 @@ create table if not exists customers (
   updated_at  timestamptz not null default now()
 );
 
--- ---------- ভাউচার / ক্যাশ মেমো ----------
+-- ---------- ভাউচার / ইনভয়েস (book_name = প্রজেক্ট/কাজের নাম) ----------
 create sequence if not exists voucher_no_seq start with 10001 minvalue 1;
 
 create table if not exists vouchers (

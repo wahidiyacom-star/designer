@@ -284,7 +284,7 @@ export async function getVoucher(voucherNo: number): Promise<VoucherDetail | nul
   };
 }
 
-/** একটি বক্সেই ভাউচার নং / মোবাইল / নাম / বইয়ের নাম দিয়ে খোঁজা */
+/** একটি বক্সেই ভাউচার নং / মোবাইল / নাম / প্রজেক্টের নাম দিয়ে খোঁজা */
 export async function listVouchers(opts: { q?: string; from?: string | null; to?: string | null; limit?: number }) {
   const sql = db();
   const q = (opts.q ?? '').trim();
@@ -404,7 +404,7 @@ export async function getLedger(customerId: number, from: string | null, to: str
       with tx as (
         select v.voucher_date as d, v.created_at as t, 0 as kind, v.voucher_no as ref_no,
           'বিল — ভাউচার নং ' || v.voucher_no
-            || case when v.book_name <> '' then ' (বই: ' || v.book_name || ')' else '' end as particular,
+            || case when v.book_name <> '' then ' (প্রজেক্ট: ' || v.book_name || ')' else '' end as particular,
           v.net_total as debit, 0::numeric as credit, false as linked
         from vouchers v where v.customer_id = ${customerId}::bigint
         union all

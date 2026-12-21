@@ -27,7 +27,7 @@ export default async function VouchersPage({ searchParams }: { searchParams: Pro
 
       <form className="row g-2 mb-3" method="get">
         <div className="col-md-6">
-          <input name="q" defaultValue={q} className="form-control" placeholder="ভাউচার নং / মোবাইল / কাস্টমারের নাম / বইয়ের নাম" />
+          <input name="q" defaultValue={q} className="form-control" placeholder="ভাউচার নং / মোবাইল / কাস্টমারের নাম / প্রজেক্টের নাম" />
         </div>
         <div className="col-6 col-md-2">
           <input type="date" name="from" defaultValue={from ?? ''} className="form-control" title="শুরুর তারিখ" />
@@ -57,7 +57,7 @@ export default async function VouchersPage({ searchParams }: { searchParams: Pro
                 <th>তারিখ</th>
                 <th>কাস্টমার</th>
                 <th>মোবাইল</th>
-                <th>বই</th>
+                <th>প্রজেক্ট</th>
                 <th className="num">নেট বিল</th>
                 <th className="num">নগদ জমা</th>
                 <th></th>

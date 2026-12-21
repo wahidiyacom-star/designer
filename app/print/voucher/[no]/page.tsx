@@ -5,7 +5,7 @@ import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, formatQty, round2, takaInWords } from '@/lib/format';
 import { getVoucher } from '@/lib/queries';
 
-export const metadata = { title: 'ক্যাশ মেমো' };
+export const metadata = { title: 'ইনভয়েস' };
 
 export default async function PrintVoucherPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ auto?: string }> }) {
   await requireAuth();
@@ -31,10 +31,10 @@ export default async function PrintVoucherPage({ params, searchParams }: { param
       />
 
       <div className="print-sheet">
-        <PrintHeader title="ক্যাশ মেমো / বিল" />
+        <PrintHeader title="ইনভয়েস / বিল" />
 
         <div className="d-flex justify-content-between mb-1">
-          <div><b>ভাউচার নং:</b> {v.voucherNo}</div>
+          <div><b>ইনভয়েস নং:</b> {v.voucherNo}</div>
           <div><b>তারিখ:</b> {formatDate(v.date)}</div>
         </div>
         <div className="d-flex justify-content-between border-bottom pb-2 mb-2">
@@ -42,14 +42,14 @@ export default async function PrintVoucherPage({ params, searchParams }: { param
           <div><b>মোবাইল:</b> {v.mobile}</div>
         </div>
         {v.bookName && (
-          <div className="mb-3"><b>কাজের নাম (বই):</b> <span className="fw-bold text-decoration-underline">{v.bookName}</span></div>
+          <div className="mb-3"><b>প্রজেক্ট:</b> <span className="fw-bold text-decoration-underline">{v.bookName}</span></div>
         )}
 
         <table className="print-table">
           <thead>
             <tr>
               <th style={{ width: 40 }}>ক্রম</th>
-              <th>কাজের বিবরণ</th>
+              <th>সেবার বিবরণ</th>
               <th style={{ width: 90 }}>পরিমাণ</th>
               <th style={{ width: 100 }}>দর</th>
               <th style={{ width: 120 }}>মোট টাকা</th>
