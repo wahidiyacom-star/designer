@@ -45,11 +45,11 @@ export default function ImportForm() {
     <form ref={formRef} onSubmit={(e) => e.preventDefault()} onChange={() => { setSummary(null); setDone(false); }}>
       <div className="row g-3">
         <div className="col-md-5">
-          <label className="form-label fw-semibold">১. ভাউচার শিট (Sheet1) — CSV</label>
+          <label className="form-label fw-semibold">১. ইনভয়েস শিট (Sheet1) — CSV</label>
           <input type="file" name="invoices" accept=".csv,text/csv" className="form-control" required />
         </div>
         <div className="col-md-4">
-          <label className="form-label fw-semibold">২. জমা শিট (Payments) — CSV</label>
+          <label className="form-label fw-semibold">২. পেমেন্ট শিট (Payments) — CSV</label>
           <input type="file" name="payments" accept=".csv,text/csv" className="form-control" />
         </div>
         <div className="col-md-3">
@@ -70,7 +70,7 @@ export default function ImportForm() {
             type="button"
             className="btn btn-success"
             disabled={busy}
-            onClick={() => confirm(`${summary.vouchers}টি ভাউচার ও ${summary.payments}টি জমা ডাটাবেসে তোলা হবে। নিশ্চিত?`) && send(false)}
+            onClick={() => confirm(`${summary.vouchers}টি ইনভয়েস ও ${summary.payments}টি জমা ডাটাবেসে তোলা হবে। নিশ্চিত?`) && send(false)}
           >
             {busy ? 'ইমপোর্ট হচ্ছে…' : 'ঠিক আছে, ইমপোর্ট করুন'}
           </button>
@@ -82,8 +82,8 @@ export default function ImportForm() {
       {summary && (
         <div className={`alert mt-3 ${done ? 'alert-success' : 'alert-info'}`}>
           <div className="fw-bold mb-1">{done ? '✅ ইমপোর্ট সম্পন্ন হয়েছে' : 'যাচাইয়ের ফলাফল (এখনো সেভ হয়নি)'}</div>
-          <div>কাস্টমার: {summary.customers} জন · ভাউচার: {summary.vouchers}টি · আইটেম: {summary.items}টি</div>
-          <div>জমা: {summary.payments}টি (এর মধ্যে ভাউচারের সাথে যুক্ত: {summary.linkedPayments}টি)</div>
+          <div>কাস্টমার: {summary.customers} জন · ইনভয়েস: {summary.vouchers}টি · আইটেম: {summary.items}টি</div>
+          <div>পেমেন্ট: {summary.payments}টি (এর মধ্যে ইনভয়েসের সাথে যুক্ত: {summary.linkedPayments}টি)</div>
           <div>মোট বিল: {summary.totalBill.toLocaleString('en-IN')} ৳ · মোট জমা: {summary.totalPaid.toLocaleString('en-IN')} ৳ · বাকি: {(summary.totalBill - summary.totalPaid).toLocaleString('en-IN')} ৳</div>
           {summary.sample.length > 0 && (
             <div className="small mt-2">

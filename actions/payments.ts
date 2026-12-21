@@ -38,7 +38,7 @@ export async function deletePayment(receiptNo: number): Promise<{ ok: boolean; e
   await requireAuth();
   try {
     const r = await dbDeletePayment(receiptNo);
-    if (r === 'linked') return { ok: false, error: 'এটি ভাউচারের সাথে নেওয়া নগদ জমা। ভাউচার এডিট করে "আজ নগদ জমা" বদলান।' };
+    if (r === 'linked') return { ok: false, error: 'এটি ইনভয়েসের সাথে নেওয়া জমা। ইনভয়েস এডিট করে "অগ্রিম / নগদ জমা" বদলান।' };
     if (r === 'missing') return { ok: false, error: 'রিসিটটি পাওয়া যায়নি।' };
     revalidatePath('/', 'layout');
     return { ok: true };

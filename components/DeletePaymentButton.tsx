@@ -9,10 +9,10 @@ export default function DeletePaymentButton({ receiptNo, amount }: { receiptNo: 
   const [pending, start] = useTransition();
   return (
     <button
-      className="btn btn-sm btn-outline-danger py-0 px-2"
+      className="btn btn-sm btn-light text-danger"
       disabled={pending}
       onClick={() => {
-        if (!confirm(`রিসিট নং ${receiptNo} (${amount} ৳) স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।`)) return;
+        if (!confirm(`এই পেমেন্ট (${amount} ৳) স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।`)) return;
         start(async () => {
           const r = await deletePayment(receiptNo);
           if (!r.ok) alert(r.error);

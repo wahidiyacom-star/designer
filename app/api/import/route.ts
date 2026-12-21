@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const order: DateOrder = form.get('dateOrder') === 'MDY' ? 'MDY' : 'DMY';
   const dryRun = form.get('dryRun') === '1';
 
-  if (!(inv instanceof File) || inv.size === 0) return NextResponse.json({ error: 'ভাউচার শিটের (Sheet1) CSV ফাইল দিন।' }, { status: 400 });
+  if (!(inv instanceof File) || inv.size === 0) return NextResponse.json({ error: 'ইনভয়েস শিটের (Sheet1) CSV ফাইল দিন।' }, { status: 400 });
   const invText = await inv.text();
   const payText = pay instanceof File && pay.size > 0 ? await pay.text() : '';
 
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const existing = (await sql`select (select count(*) from vouchers)::int as v, (select count(*) from payments)::int as p`) as Row[];
     if (Number(existing[0].v) > 0 || Number(existing[0].p) > 0) {
       return NextResponse.json(
-        { error: 'ডাটাবেসে আগে থেকেই ভাউচার/জমা আছে। দুইবার ইমপোর্ট হওয়া ঠেকাতে শুধু খালি ডাটাবেসে ইমপোর্ট করা যায়।' },
+        { error: 'ডাটাবেসে আগে থেকেই ইনভয়েস/পেমেন্ট আছে। দুইবার ইমপোর্ট হওয়া ঠেকাতে শুধু খালি ডাটাবেসে ইমপোর্ট করা যায়।' },
         { status: 409 },
       );
     }

@@ -1,0 +1,95 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
+import { addStarterServices, deleteService, saveService } from '@/actions/services';
+import { formatMoney, parseNum } from '@/lib/format';
+
+type Svc = { id: number; name: string; unit: string; rate: number; active: boolean };
+type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean };
+
+const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true };
+
+export default function ServiceManager({ services }: { services: Svc[] }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<Draft>(blank);
+  const [error, setError] = useState('');
+  const [pending, start] = useTransition();
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
+    start(async () => {
+      setError('');
+      const r = await fn();
+      if (!r.ok) return setError(r.error ?? 'সমস্যা হয়েছে।');
+      after?.();
+      router.refresh();
+    });
+
+  const submit = () => run(() => saveService({ id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active }), () => setDraft(blank));
+
+  return (
+    <div className="row g-3">
+      <div className="col-lg-4">
+        <div className="panel">
+          <div className="panel-head"><h2>{draft.id ? 'সেবা এডিট' : 'নতুন সেবা'}</h2></div>
+          <div className="panel-body">
+            <label className="form-label">সেবার নাম *</label>
+            <input className="form-control mb-3" value={draft.name} placeholder="যেমন: লোগো ডিজাইন" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <div className="row g-2 mb-3">
+              <div className="col-5">
+                <label className="form-label">একক</label>
+                <input className="form-control" value={draft.unit} placeholder="টি / পেজ" onChange={(e) => setDraft({ ...draft, unit: e.target.value })} />
+              </div>
+              <div className="col-7">
+                <label className="form-label">দর (৳)</label>
+                <input inputMode="decimal" className="form-control text-end" value={draft.rate} placeholder="0" onChange={(e) => setDraft({ ...draft, rate: e.target.value })} />
+              </div>
+            </div>
+            <div className="form-check mb-3">
+              <input id="svc-active" type="checkbox" className="form-check-input" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />
+              <label htmlFor="svc-active" className="form-check-label">ইনভয়েসে সাজেশন হিসেবে দেখাবে</label>
+            </div>
+            {error && <div className="alert alert-danger py-2">{error}</div>}
+            <div className="d-flex gap-2">
+              <button className="btn btn-primary flex-fill" disabled={pending} onClick={submit}>{draft.id ? 'আপডেট' : 'যোগ করুন'}</button>
+              {draft.id && <button className="btn btn-light" onClick={() => setDraft(blank)}>বাতিল</button>}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-lg-8">
+        <div className="panel">
+          <div className="panel-head"><h2>সেবার তালিকা</h2><span className="small-muted">{services.length}টি</span></div>
+          {services.length === 0 ? (
+            <div className="text-center py-5">
+              <p className="muted mb-3">এখনো কোনো সেবা যোগ করা হয়নি।</p>
+              <button className="btn btn-outline-primary" disabled={pending} onClick={() => run(addStarterServices)}>সাধারণ ডিজাইন সেবাগুলো যোগ করুন</button>
+              <div className="small-muted mt-2">(দর ০ থাকবে — পরে নিজের দর বসিয়ে নেবেন)</div>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-clean">
+                <thead><tr><th>সেবা</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
+                <tbody>
+                  {services.map((s) => (
+                    <tr key={s.id} className={s.active ? '' : 'opacity-50'}>
+                      <td className="fw-medium">{s.name}{!s.active && <span className="small-muted"> (বন্ধ)</span>}</td>
+                      <td>{s.unit || '—'}</td>
+                      <td className={`num ${s.rate === 0 ? 'text-danger' : ''}`}>{s.rate === 0 ? 'দর বসানো হয়নি' : `${formatMoney(s.rate)} ৳`}</td>
+                      <td className="text-end text-nowrap">
+                        <button className="btn btn-sm btn-light" onClick={() => setDraft({ id: s.id, name: s.name, unit: s.unit, rate: String(s.rate), active: s.active })}>এডিট</button>{' '}
+                        <button className="btn btn-sm btn-light text-danger" disabled={pending}
+                          onClick={() => confirm(`"${s.name}" সেবাটি তালিকা থেকে মুছবেন? আগের ইনভয়েসে কোনো প্রভাব পড়বে না।`) && run(() => deleteService(s.id))}>মুছুন</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

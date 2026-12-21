@@ -1,58 +1,71 @@
 import { notFound } from 'next/navigation';
-import PrintHeader from '@/components/PrintHeader';
+import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, takaInWords } from '@/lib/format';
 import { getPayment } from '@/lib/queries';
+import { getSettings, invoiceNo, receiptNo } from '@/lib/settings';
 
 export const metadata = { title: 'মানি রিসিট' };
 
-export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ auto?: string }> }) {
+export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string }> }) {
   await requireAuth();
   const [{ no }, sp] = await Promise.all([params, searchParams]);
-  const p = await getPayment(Number(no));
+  const [p, s] = await Promise.all([getPayment(Number(no)), getSettings()]);
   if (!p) notFound();
-  const auto = sp.auto === '1';
+  const num = receiptNo(s, p.receiptNo);
 
   return (
     <>
       <PrintToolbar
-        auto={auto}
-        message={auto ? `রিসিট নং ${p.receiptNo} — জমা সফলভাবে সেভ হয়েছে।` : undefined}
+        message={sp.saved === '1' ? `পেমেন্ট সেভ হয়েছে — রিসিট ${num}` : undefined}
         links={[
-          { href: '/receipts/new', label: '+ নতুন জমা', variant: 'success' },
-          { href: `/ledger?mobile=${p.mobile}`, label: 'লেজার' },
-          ...(p.voucherNo ? [{ href: `/print/voucher/${p.voucherNo}`, label: `ভাউচার ${p.voucherNo}` }] : []),
+          { href: '/payments/new', label: '+ নতুন পেমেন্ট', primary: true },
+          { href: `/ledger?mobile=${p.mobile}`, label: 'স্টেটমেন্ট' },
+          ...(p.voucherNo ? [{ href: `/print/invoice/${p.voucherNo}`, label: `ইনভয়েস ${invoiceNo(s, p.voucherNo)}` }] : []),
         ]}
       />
 
-      <div className="print-sheet">
-        <PrintHeader title="টাকা জমার রিসিট" />
+      <div className="doc">
+        <div className="doc-band" />
+        <div className="doc-inner">
+          <DocHeader s={s} title="মানি রিসিট" number={`# ${num}`} />
 
-        <div className="d-flex justify-content-between mt-3 mb-1">
-          <div><b>রিসিট নং:</b> {p.receiptNo}</div>
-          <div><b>তারিখ:</b> {formatDate(p.date)}</div>
-        </div>
-        <div className="d-flex justify-content-between border-bottom pb-2 mb-2">
-          <div><b>গ্রাহকের নাম:</b> {p.customerName || 'অজানা গ্রাহক'}</div>
-          <div><b>মোবাইল:</b> {p.mobile}</div>
-        </div>
-
-        <div className="receipt-box">
-          <div className="fs-5 mb-2">
-            <b>জমার পরিমাণ:</b> <span className="fs-3 fw-bold mx-2">{formatMoney(p.amount)}</span> ৳
+          <div className="doc-meta">
+            <div>
+              <div className="lbl">যার কাছ থেকে গৃহীত</div>
+              <div className="client">{p.customerName || 'অজানা ক্লায়েন্ট'}</div>
+              {p.company && <div>{p.company}</div>}
+              <div className="small" style={{ color: '#4b5563' }}>{p.mobile}</div>
+            </div>
+            <div className="meta-grid">
+              <span>তারিখ</span><span>{formatDate(p.date)}</span>
+              <span>মাধ্যম</span><span>{p.method}</span>
+              {p.voucherNo && (<><span>ইনভয়েস</span><span>{invoiceNo(s, p.voucherNo)}</span></>)}
+              {p.note && (<><span>রেফারেন্স</span><span>{p.note}</span></>)}
+            </div>
           </div>
-          <div className="mb-1"><b>কথায়:</b> <i>{takaInWords(p.amount)}</i></div>
-          <div className="mb-1"><b>মাধ্যম:</b> {p.method}{p.voucherNo ? ` (ভাউচার নং ${p.voucherNo}-এর সাথে)` : ''}</div>
-          {p.note && <div className="mb-1"><b>মন্তব্য:</b> {p.note}</div>}
-          <div className="mt-2 pt-2 border-top fw-semibold">
-            জমার পর {p.balanceAfter < 0 ? 'অগ্রিম' : 'অবশিষ্ট বাকি'}: <span className="fs-5">{formatMoney(Math.abs(p.balanceAfter))}</span> ৳
-          </div>
-        </div>
 
-        <div className="sign-row">
-          <span>জমা প্রদানকারীর স্বাক্ষর</span>
-          <span>গ্রহীতার স্বাক্ষর</span>
+          <div className="receipt-amount">
+            <div className="small-muted">গৃহীত টাকার পরিমাণ</div>
+            <div className="amt">{formatMoney(p.amount)} ৳</div>
+            <div>{takaInWords(p.amount)}</div>
+          </div>
+
+          <div className="d-flex justify-content-end">
+            <div className="doc-totals" style={{ width: 300 }}>
+              <div className="line fw-semibold">
+                <span>এই পেমেন্টের পর {p.balanceAfter < 0 ? 'অগ্রিম' : 'বাকি'}</span>
+                <span className="num">{formatMoney(Math.abs(p.balanceAfter))} ৳</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="doc-sign">
+            <span>প্রদানকারীর স্বাক্ষর</span>
+            <span>গ্রহীতার স্বাক্ষর</span>
+          </div>
+          {s.footerNote && <div className="doc-foot">{s.footerNote}</div>}
         </div>
       </div>
     </>

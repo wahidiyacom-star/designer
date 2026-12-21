@@ -1,0 +1,71 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { requireAuth } from '@/lib/auth';
+import { round2 } from '@/lib/format';
+import { addServices, deleteService as dbDelete, upsertService } from '@/lib/queries';
+
+const schema = z.object({
+  id: z.number().int().positive().nullable(),
+  name: z.string().trim().min(1, 'সেবার নাম দিন।').max(200),
+  unit: z.string().trim().max(30),
+  rate: z.number().min(0, 'দর ঋণাত্মক হতে পারে না।').max(1_000_000_000),
+  active: z.boolean(),
+});
+
+type Result = { ok: true } | { ok: false; error: string };
+
+export async function saveService(payload: z.input<typeof schema>): Promise<Result> {
+  await requireAuth();
+  const p = schema.safeParse(payload);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? 'তথ্য সঠিক নয়।' };
+  try {
+    const r = await upsertService({ ...p.data, rate: round2(p.data.rate) });
+    if (r === 'duplicate') return { ok: false, error: 'এই নামে আরেকটি সেবা আছে।' };
+    revalidatePath('/services');
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: 'সেভ করতে সমস্যা হয়েছে।' };
+  }
+}
+
+export async function deleteService(id: number): Promise<Result> {
+  await requireAuth();
+  try {
+    await dbDelete(id);
+    revalidatePath('/services');
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: 'মুছতে সমস্যা হয়েছে।' };
+  }
+}
+
+const STARTER = [
+  { name: 'লোগো ডিজাইন', unit: 'টি' },
+  { name: 'বইয়ের প্রচ্ছদ ডিজাইন', unit: 'টি' },
+  { name: 'ইনার পেজ মেকআপ', unit: 'পেজ' },
+  { name: 'ভিজিটিং কার্ড ডিজাইন', unit: 'টি' },
+  { name: 'পোস্টার / লিফলেট ডিজাইন', unit: 'টি' },
+  { name: 'ব্যানার / ফেস্টুন ডিজাইন', unit: 'টি' },
+  { name: 'সোশ্যাল মিডিয়া পোস্ট ডিজাইন', unit: 'টি' },
+  { name: 'প্যাকেজিং / লেবেল ডিজাইন', unit: 'টি' },
+  { name: 'টাইপিং / কম্পোজ', unit: 'পেজ' },
+  { name: 'অতিরিক্ত রিভিশন', unit: 'বার' },
+  { name: 'জরুরি ডেলিভারি চার্জ', unit: '' },
+];
+
+/** খালি তালিকায় সাধারণ ডিজাইন সেবাগুলো (দর ০) যোগ করে — পরে দর বসিয়ে নিতে হবে */
+export async function addStarterServices(): Promise<Result> {
+  await requireAuth();
+  try {
+    await addServices(STARTER);
+    revalidatePath('/services');
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: 'যোগ করতে সমস্যা হয়েছে।' };
+  }
+}
