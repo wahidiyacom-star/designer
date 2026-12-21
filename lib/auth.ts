@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { missingEnv } from './env';
 
 const COOKIE = 'jcg_session';
 const MAX_AGE_SEC = 30 * 24 * 60 * 60; // ৩০ দিন
@@ -65,5 +66,6 @@ export async function isAuthed(): Promise<boolean> {
 
 /** লগইন না থাকলে লগইন পেজে পাঠায় — প্রতিটি পেজ ও সার্ভার অ্যাকশনে ব্যবহার হয় */
 export async function requireAuth() {
+  if (missingEnv().length) redirect('/login'); // সেটআপ বাকি থাকলে লগইন পেজে তালিকা দেখাবে
   if (!(await isAuthed())) redirect('/login');
 }
