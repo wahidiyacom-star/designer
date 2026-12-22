@@ -8,13 +8,14 @@ import { behanceProjectId, imageSrc } from '@/lib/drive';
 import { formatMoney, parseNum } from '@/lib/format';
 import type { Service } from '@/lib/queries';
 import GalleryUpload from './GalleryUpload';
+import Mockup, { MOCKUP_OPTIONS } from './site/Mockup';
 import ThumbUpload from './ThumbUpload';
 
 type Draft = Omit<Service, 'id' | 'rate' | 'compareRate' | 'views'> & { id: number | null; rate: string; compareRate: string };
 
 const blank: Draft = {
   id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '',
-  compareRate: '', delivery: '', details: '', gallery: [], specs: '', tags: '',
+  compareRate: '', delivery: '', details: '', gallery: [], specs: '', tags: '', mockup: 'auto',
 };
 
 /** সেবা যোগ/এডিটের পুরো পেজের ফর্ম — বাঁয়ে অংশভিত্তিক ঘর, ডানে ওয়েবসাইট কার্ডের প্রিভিউ */
@@ -33,7 +34,7 @@ export default function ServiceForm({ service }: { service?: Service | null }) {
       const r = await saveService({
         id: d.id, name: d.name, unit: d.unit, rate: parseNum(d.rate), active: d.active, isPublic: d.isPublic,
         description: d.description, imageUrl: d.imageUrl, compareRate: parseNum(d.compareRate), delivery: d.delivery,
-        details: d.details, gallery: d.gallery, specs: d.specs, tags: d.tags,
+        details: d.details, gallery: d.gallery, specs: d.specs, tags: d.tags, mockup: d.mockup,
       });
       if (!r.ok) {
         setError(r.error ?? 'সমস্যা হয়েছে।');
@@ -126,7 +127,12 @@ export default function ServiceForm({ service }: { service?: Service | null }) {
             <div className="row g-3">
               <div className="col-md-4">
                 <label className="form-label">কার্ডের ছবি (থাম্বনেইল)</label>
-                <ThumbUpload folder="services" value={d.imageUrl} maxWidth={900} height={170} onChange={(u) => set('imageUrl', u)} />
+                <ThumbUpload folder="services" value={d.imageUrl} maxWidth={1200} height={170} onChange={(u) => set('imageUrl', u)} />
+                <label className="form-label mt-2">কার্ডে মকআপ</label>
+                <select className="form-select" value={d.mockup} onChange={(e) => set('mockup', e.target.value)}>
+                  {MOCKUP_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <div className="small-muted mt-1">শুধু ডিজাইনের ফাইল দিলেই কার্ডে মকআপের মতো সেজে দেখাবে।</div>
               </div>
               <div className="col-md-8">
                 <label className="form-label">গ্যালারি — বড় ছবি / মকআপ <span className="small-muted">(সর্বোচ্চ ১২টি; প্রথমটি আগে দেখাবে)</span></label>
@@ -147,12 +153,7 @@ export default function ServiceForm({ service }: { service?: Service | null }) {
                   {off > 0 && <span className="pkg-off">{off}% ছাড়</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {thumb ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="thumb-bg" src={thumb} alt="" aria-hidden referrerPolicy="no-referrer" />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="thumb-fg" src={thumb} alt="" referrerPolicy="no-referrer" />
-                    </>
+                    <Mockup key={thumb + d.mockup} src={thumb} kind={d.mockup} alt={d.name} />
                   ) : (
                     <span className="thumb-ph">{(d.name || 'স').charAt(0)}</span>
                   )}

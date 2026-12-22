@@ -9,18 +9,18 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 // ---------------------------------------------------------------------
 export type PublicService = {
   id: number; name: string; unit: string; rate: number; description: string; imageUrl: string;
-  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number;
+  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number; mockup: string;
 };
 const toPublic = (r: Row): PublicService => ({
   id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url),
   compareRate: n(r.compare_rate), delivery: s(r.delivery), details: s(r.details),
   gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
-  specs: s(r.specs), tags: s(r.tags), views: n(r.views),
+  specs: s(r.specs), tags: s(r.tags), views: n(r.views), mockup: s(r.mockup) || 'auto',
 });
 
 export async function publicServices(): Promise<PublicService[]> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services where public and active order by sort, name`) as Row[];
   return rows.map(toPublic);
 }
@@ -28,7 +28,7 @@ export async function publicServices(): Promise<PublicService[]> {
 /** ওয়েবসাইটের একটি প্যাকেজ (বিস্তারিত পেজের জন্য) */
 export async function publicService(id: number): Promise<PublicService | null> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services where id = ${id} and public and active`) as Row[];
   return rows[0] ? toPublic(rows[0]) : null;
 }
@@ -48,7 +48,7 @@ export async function searchServices(q: string, limit = 24): Promise<PublicServi
   const words = searchWords(q);
   if (!words.length) return [];
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services
     where public and active and not exists (
       select 1 from unnest(${words}::text[]) w

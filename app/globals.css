@@ -897,7 +897,7 @@ a {
 }
 .hero-collage img,
 .pf-card img,
-.pkg-card img {
+.pkg-card .thumb > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2740,4 +2740,248 @@ tr.svc-off td.num {
 .pkg-card .thumb,
 .svc-side .pkg-card .thumb {
   aspect-ratio: 4 / 3;
+}
+
+/* =====================================================================
+   স্বয়ংক্রিয় মকআপ (কার্ডের থাম্বনেইল)
+   ===================================================================== */
+.mk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, #eef1f6 55%, #dfe4ec 100%);
+}
+.mk img {
+  display: block;
+}
+.mk-none .mk-blur {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1);
+  opacity: 0.55;
+}
+.mk-none .mk-plain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
+}
+.mk-fill .mk-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mk > * {
+  grid-area: 1 / 1;
+}
+.mk-floor {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 7%;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.35), transparent);
+  filter: blur(2px);
+}
+
+/* বই */
+.mk-book {
+  perspective: 900px;
+  background: radial-gradient(110% 90% at 30% 15%, #fff7ed 0%, #f1e7da 50%, #ddd0bf 100%);
+}
+.mk-book-3d {
+  position: relative;
+  height: 80%;
+  transform: rotateY(-24deg) rotateX(4deg);
+  transform-style: preserve-3d;
+  margin-left: 6%;
+  z-index: 1;
+}
+.mk-book-front {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 18px 18px 26px rgba(30, 20, 10, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 2;
+}
+.mk-book-3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.18) 3%, rgba(0, 0, 0, 0.12) 6%, transparent 12%, transparent 80%, rgba(255, 255, 255, 0.12) 100%);
+  pointer-events: none;
+}
+.mk-book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, #2a2018, #4a3a2c);
+}
+.mk-book-pages {
+  position: absolute;
+  top: 1.5%;
+  bottom: 1.5%;
+  right: -10px;
+  width: 12px;
+  z-index: 1;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(90deg, #fdfbf7 0 2px, #e8e2d6 2px 3px);
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* পোস্টার — দেয়ালে ফ্রেম */
+.mk-poster {
+  background: linear-gradient(180deg, #f3f0ea 0%, #e9e4db 78%, #d8d1c4 78%, #cfc7b8 100%);
+}
+.mk-poster-frame {
+  position: relative;
+  height: 80%;
+  padding: 6px;
+  background: #fff;
+  border: 4px solid #2b2b2b;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.2);
+  margin-bottom: 4%;
+  z-index: 1;
+}
+.mk-poster-img {
+  height: 100%;
+  width: auto;
+}
+
+/* ভিজিটিং কার্ড — টেবিলে দুটি কার্ড */
+.mk-card {
+  background: radial-gradient(120% 100% at 30% 20%, #4b5563 0%, #2d3542 60%, #1f2530 100%);
+}
+.mk-card-back,
+.mk-card-front {
+  position: absolute;
+  width: 62%;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.mk-card-back {
+  transform: translate(-14%, -16%) rotate(-12deg);
+  filter: brightness(0.9);
+}
+.mk-card-front {
+  transform: translate(14%, 12%) rotate(7deg);
+}
+.mk-card-img {
+  width: 100%;
+  height: auto;
+}
+
+/* ব্যানার — দড়িতে ঝোলানো */
+.mk-banner {
+  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 55%, #e5e7eb 55%, #d1d5db 100%);
+}
+.mk-banner-cloth {
+  position: relative;
+  width: 86%;
+  padding: 4px 0;
+  background: #fff;
+  border-top: 5px solid #6b7280;
+  border-bottom: 5px solid #6b7280;
+  border-radius: 2px;
+  box-shadow: 0 14px 22px rgba(0, 0, 0, 0.25);
+  transform: perspective(700px) rotateX(6deg);
+  z-index: 1;
+}
+.mk-banner-img {
+  width: 100%;
+  height: auto;
+}
+.mk-banner-rope {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 30%;
+  background: #6b7280;
+}
+.mk-banner-rope.l {
+  left: 12%;
+  transform: rotate(18deg);
+  transform-origin: top;
+}
+.mk-banner-rope.r {
+  right: 12%;
+  transform: rotate(-18deg);
+  transform-origin: top;
+}
+
+/* সোশ্যাল পোস্ট — ফোনের পর্দায় */
+.mk-social {
+  background: radial-gradient(120% 100% at 70% 10%, #fce7f3 0%, #ede9fe 50%, #dbeafe 100%);
+}
+.mk-phone {
+  position: relative;
+  height: 90%;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  background: #fff;
+  border: 5px solid #111827;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: rotate(-6deg);
+}
+.mk-phone-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8% 7% 5%;
+}
+.mk-phone-bar i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+}
+.mk-phone-bar b {
+  height: 5px;
+  width: 40%;
+  border-radius: 3px;
+  background: #e5e7eb;
+}
+.mk-social-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.mk-phone-acts {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #374151;
+  padding: 5% 7%;
+}
+
+.pkg-card:hover .mk-book-3d {
+  transform: rotateY(-14deg) rotateX(3deg);
+}
+.pkg-card:hover .mk-card-front {
+  transform: translate(12%, 8%) rotate(4deg);
+}
+.mk-book-3d,
+.mk-card-front {
+  transition: transform 0.35s ease;
 }

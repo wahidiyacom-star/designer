@@ -22,6 +22,7 @@ const schema = z.object({
   details: z.string().trim().max(5000),
   specs: z.string().trim().max(1500),
   tags: z.string().trim().max(500),
+  mockup: z.string().max(20).transform((v) => (['auto', 'book', 'poster', 'card', 'banner', 'social', 'fill', 'none'].includes(v) ? v : 'auto')),
   gallery: z.array(z.string().trim().min(1).max(500).refine(isHttpUrl, 'গ্যালারির একটি লিংক সঠিক নয়।')).max(12, 'গ্যালারিতে সর্বোচ্চ ১২টি ছবি দেওয়া যাবে।'),
 });
 

@@ -101,6 +101,7 @@ alter table services add column if not exists gallery      jsonb   not null defa
 alter table services add column if not exists specs        text    not null default '';       -- "ফাইল ফরম্যাট: AI, PDF" — প্রতি লাইনে একটি
 alter table services add column if not exists tags         text    not null default '';       -- কীওয়ার্ড, কমা দিয়ে
 alter table services add column if not exists views        integer not null default 0;        -- কতবার দেখা হয়েছে
+alter table services add column if not exists mockup       text    not null default 'auto';   -- থাম্বনেইলের মকআপ: auto/book/poster/card/banner/social/fill/none
 
 -- ---------- ওয়েবসাইট: পোর্টফোলিও ----------
 create table if not exists portfolio_items (

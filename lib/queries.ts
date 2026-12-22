@@ -113,7 +113,7 @@ export type ClientBalance = {
 
 export type Service = {
   id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string;
-  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number;
+  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number; mockup: string;
 };
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
@@ -446,7 +446,7 @@ export async function listServices(onlyActive = false): Promise<Service[]> {
   // নতুন কলামগুলো (schema.sql) না থাকলেও যেন ইনভয়েস পেজ বন্ধ না হয়
   const rows = (await sql`
     select id, name, unit, rate::float8 as rate, active, public, description, image_url,
-           compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
+           compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services where (${onlyActive} = false or active) order by sort, name`.catch(
     () => sql`select id, name, unit, rate::float8 as rate, active, public, description, image_url
               from services where (${onlyActive} = false or active) order by sort, name`,
@@ -467,6 +467,7 @@ export async function listServices(onlyActive = false): Promise<Service[]> {
     specs: s(r.specs),
     tags: s(r.tags),
     views: n(r.views),
+    mockup: s(r.mockup) || 'auto',
   }));
 }
 
@@ -476,7 +477,7 @@ export async function getService(id: number): Promise<Service | null> {
 
 export async function upsertService(sv: {
   id: number | null; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string;
-  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string;
+  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; mockup: string;
 }): Promise<'ok' | 'duplicate'> {
   const gallery = JSON.stringify(sv.gallery);
   const sql = db();
@@ -486,13 +487,13 @@ export async function upsertService(sv: {
     await sql`update services set name = ${sv.name}, unit = ${sv.unit}, rate = ${sv.rate}::numeric, active = ${sv.active}::boolean,
       public = ${sv.isPublic}::boolean, description = ${sv.description}, image_url = ${sv.imageUrl},
       compare_rate = ${sv.compareRate}::numeric, delivery = ${sv.delivery}, details = ${sv.details}, gallery = ${gallery}::jsonb,
-      specs = ${sv.specs}, tags = ${sv.tags}
+      specs = ${sv.specs}, tags = ${sv.tags}, mockup = ${sv.mockup}
       where id = ${sv.id}::bigint`;
   } else {
     await sql`
-      insert into services (name, unit, rate, active, public, description, image_url, compare_rate, delivery, details, gallery, specs, tags, sort)
+      insert into services (name, unit, rate, active, public, description, image_url, compare_rate, delivery, details, gallery, specs, tags, mockup, sort)
       values (${sv.name}, ${sv.unit}, ${sv.rate}::numeric, ${sv.active}::boolean, ${sv.isPublic}::boolean, ${sv.description}, ${sv.imageUrl},
-              ${sv.compareRate}::numeric, ${sv.delivery}, ${sv.details}, ${gallery}::jsonb, ${sv.specs}, ${sv.tags},
+              ${sv.compareRate}::numeric, ${sv.delivery}, ${sv.details}, ${gallery}::jsonb, ${sv.specs}, ${sv.tags}, ${sv.mockup},
               coalesce((select max(sort) + 1 from services), 0))`;
   }
   return 'ok';
