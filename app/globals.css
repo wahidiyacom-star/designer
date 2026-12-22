@@ -2695,3 +2695,16 @@ tr.svc-off td.num {
   height: min(80vh, 760px);
   border: 0;
 }
+
+/* ক্যারোসেলের তীর যেন কার্ডের ওপর না পড়ে (বড় পর্দায় কার্ডের বাইরে) */
+@media (min-width: 768px) {
+  .pkg-carousel {
+    padding: 0 30px;
+  }
+  .pkg-nav.prev {
+    left: -8px;
+  }
+  .pkg-nav.next {
+    right: -8px;
+  }
+}
