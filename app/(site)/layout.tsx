@@ -36,8 +36,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {wa && (
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="link">WhatsApp</a>
             )}
-            <Link href="/login" className="btn btn-light border">লগইন</Link>
             <Link href="/order" className="btn btn-primary">অর্ডার করুন</Link>
+            <Link href="/login" className="btn btn-light border">লগইন</Link>
           </nav>
         </div>
       </header>
