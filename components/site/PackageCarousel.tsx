@@ -44,8 +44,13 @@ export default function PackageCarousel({ services }: { services: PublicService[
             <Link href={`/package/${sv.id}`} className="thumb position-relative">
               {sv.compareRate > sv.rate && sv.rate > 0 && <span className="pkg-off">{Math.round(((sv.compareRate - sv.rate) / sv.compareRate) * 100)}% ছাড়</span>}
               {imageSrc(sv.imageUrl) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageSrc(sv.imageUrl, 700)} alt={sv.name} loading="lazy" referrerPolicy="no-referrer" />
+                <>
+                  {/* ছবি যে মাপেরই হোক পুরোটা দেখায়; পেছনে একই ছবির ঝাপসা রূপ ফাঁকা জায়গা ভরায় */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="thumb-bg" src={imageSrc(sv.imageUrl, 200)} alt="" aria-hidden loading="lazy" referrerPolicy="no-referrer" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="thumb-fg" src={imageSrc(sv.imageUrl, 700)} alt={sv.name} loading="lazy" referrerPolicy="no-referrer" />
+                </>
               ) : (
                 <span className="thumb-ph">{sv.name.charAt(0)}</span>
               )}

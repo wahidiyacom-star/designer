@@ -2708,3 +2708,36 @@ tr.svc-off td.num {
     right: -8px;
   }
 }
+
+/* কার্ডের থাম্বনেইল: খাড়া/আড়াআড়ি যেকোনো ছবি পুরোটা দেখায় */
+.pkg-card .thumb {
+  position: relative;
+  overflow: hidden;
+}
+.pkg-card .thumb .thumb-bg {
+  position: absolute;
+  inset: -12%;
+  width: 124% !important;
+  height: 124% !important;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1);
+  opacity: 0.55;
+  transform: scale(1.05);
+}
+.pkg-card .thumb .thumb-fg {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  padding: 10px;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
+  transition: transform 0.25s;
+}
+.pkg-card:hover .thumb .thumb-fg {
+  transform: scale(1.04);
+}
+.pkg-card .thumb,
+.svc-side .pkg-card .thumb {
+  aspect-ratio: 4 / 3;
+}

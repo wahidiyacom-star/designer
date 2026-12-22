@@ -146,7 +146,16 @@ export default function ServiceForm({ service }: { service?: Service | null }) {
                 <div className="thumb position-relative">
                   {off > 0 && <span className="pkg-off">{off}% ছাড়</span>}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {thumb ? <img src={thumb} alt="" referrerPolicy="no-referrer" /> : <span className="thumb-ph">{(d.name || 'স').charAt(0)}</span>}
+                  {thumb ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="thumb-bg" src={thumb} alt="" aria-hidden referrerPolicy="no-referrer" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="thumb-fg" src={thumb} alt="" referrerPolicy="no-referrer" />
+                    </>
+                  ) : (
+                    <span className="thumb-ph">{(d.name || 'স').charAt(0)}</span>
+                  )}
                 </div>
                 <div className="body">
                   <div className="fw-bold fs-5">{d.name || 'সেবার নাম'}</div>
