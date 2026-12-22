@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import ClientForm from '@/components/ClientForm';
+import PortalPanel from '@/components/PortalPanel';
+import { getSettings } from '@/lib/settings';
 import { PageHead } from '@/components/ui';
 import { requireAuth } from '@/lib/auth';
 import { normalizeMobile } from '@/lib/phone';
@@ -11,7 +13,7 @@ export default async function ClientEditPage({ searchParams }: { searchParams: P
   await requireAuth();
   const sp = await searchParams;
   const mobile = sp.mobile ? normalizeMobile(sp.mobile) : null;
-  const c = mobile ? await getClient(mobile) : null;
+  const [c, s] = await Promise.all([mobile ? getClient(mobile) : null, getSettings()]);
   if (mobile && !c) notFound();
 
   return (
@@ -21,6 +23,7 @@ export default async function ClientEditPage({ searchParams }: { searchParams: P
         isEdit={!!c}
         initial={{ mobile: c?.mobile ?? '', name: c?.name ?? '', company: c?.company ?? '', email: c?.email ?? '', address: c?.address ?? '' }}
       />
+      {c && <PortalPanel mobile={c.mobile} name={c.name} enabled={c.portalEnabled} businessName={s.businessName} />}
     </>
   );
 }

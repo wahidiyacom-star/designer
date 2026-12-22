@@ -15,6 +15,11 @@ create table if not exists customers (
 alter table customers add column if not exists company text not null default '';
 alter table customers add column if not exists email   text not null default '';
 alter table customers add column if not exists address text not null default '';
+-- ক্লায়েন্ট পোর্টাল (মোবাইল + PIN লগইন)
+alter table customers add column if not exists portal_enabled  boolean     not null default false;
+alter table customers add column if not exists portal_pin_hash text        not null default '';
+alter table customers add column if not exists failed_logins   integer     not null default 0;
+alter table customers add column if not exists locked_until    timestamptz;
 
 -- ---------- ইনভয়েস ----------
 create sequence if not exists voucher_no_seq start with 10001 minvalue 1;

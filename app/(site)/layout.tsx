@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import LoginMenu from '@/components/site/LoginMenu';
 import { missingEnv } from '@/lib/env';
 import { getSettings } from '@/lib/settings';
 import { waNumber } from '@/lib/wa';
@@ -30,13 +31,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {s.logo ? <img src={s.logo} alt={s.businessName} /> : <span className="brand-mark" style={{ background: s.accent }}>{s.businessName.charAt(0)}</span>}
             <span>{s.businessName}</span>
           </Link>
-          <nav className="site-nav">
+          <nav className="site-nav gap-2">
             <Link href="/#services" className="link">সেবা ও প্যাকেজ</Link>
             <Link href="/portfolio" className="link">পোর্টফোলিও</Link>
             {wa && (
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="link">WhatsApp</a>
             )}
-            <Link href="/order" className="btn btn-primary ms-1">অর্ডার করুন</Link>
+            <LoginMenu />
+            <Link href="/order" className="btn btn-primary">অর্ডার করুন</Link>
           </nav>
         </div>
       </header>
@@ -52,7 +54,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="d-flex gap-3 align-items-center">
             {s.siteFacebook && <a href={s.siteFacebook} target="_blank" rel="noreferrer">ফেসবুক</a>}
             <span>© {new Date().getFullYear()}</span>
-            <Link href="/login" className="text-secondary small">অ্যাডমিন</Link>
           </div>
         </div>
       </footer>

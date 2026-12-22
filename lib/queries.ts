@@ -98,6 +98,7 @@ export type Client = {
   due: number;
   totalBill: number;
   totalPaid: number;
+  portalEnabled: boolean;
 };
 
 export type ClientBalance = {
@@ -183,7 +184,7 @@ export async function clientOptions(): Promise<{ mobile: string; label: string }
 
 export async function getClient(mobile: string): Promise<Client | null> {
   const rows = (await db()`
-    select c.id, c.mobile, c.name, c.company, c.email, c.address,
+    select c.id, c.mobile, c.name, c.company, c.email, c.address, c.portal_enabled,
            cb.due::float8 as due, cb.total_bill::float8 as total_bill, cb.total_paid::float8 as total_paid
     from customers c join customer_balances cb on cb.id = c.id
     where c.mobile = ${mobile}`) as Row[];
@@ -199,6 +200,7 @@ export async function getClient(mobile: string): Promise<Client | null> {
     due: n(r.due),
     totalBill: n(r.total_bill),
     totalPaid: n(r.total_paid),
+    portalEnabled: Boolean(r.portal_enabled),
   };
 }
 
@@ -777,4 +779,53 @@ export async function usedCategories(): Promise<string[]> {
   const rows = (await db()`
     select category from voucher_items where category <> '' group by category order by count(*) desc limit 200`) as Row[];
   return rows.map((r) => s(r.category));
+}
+
+// ---------------------------------------------------------------------
+// ক্লায়েন্ট পোর্টাল (শুধু নিজের ডাটা)
+// ---------------------------------------------------------------------
+
+export async function clientInvoices(customerId: number, today: string): Promise<InvoiceListRow[]> {
+  const rows = (await db()`
+    select v.voucher_no, to_char(v.voucher_date, 'YYYY-MM-DD') as date, to_char(v.due_date, 'YYYY-MM-DD') as due_date,
+      c.name, c.company, c.mobile,
+      case when v.book_name <> '' then v.book_name else coalesce((
+        select string_agg(case when vi.description <> '' and vi.category <> '' then vi.description || ' — ' || vi.category
+                               else coalesce(nullif(vi.description, ''), vi.category) end, ', ' order by vi.position)
+        from voucher_items vi where vi.voucher_id = v.id), '') end as summary,
+      v.net_total::float8 as net_total, s.status, s.paid_amount::float8 as paid_amount
+    from vouchers v join customers c on c.id = v.customer_id join invoice_status s on s.id = v.id
+    where v.customer_id = ${customerId}::bigint
+    order by v.voucher_date desc, v.voucher_no desc`) as Row[];
+  return rows.map((r) => {
+    const dueDate = r.due_date ? s(r.due_date) : null;
+    return {
+      voucherNo: n(r.voucher_no),
+      date: s(r.date),
+      dueDate,
+      customerName: s(r.name),
+      company: s(r.company),
+      mobile: s(r.mobile),
+      summary: s(r.summary),
+      netTotal: n(r.net_total),
+      paidAmount: n(r.paid_amount),
+      status: statusOf(r.status, dueDate, today),
+    };
+  });
+}
+
+export async function clientPayments(customerId: number) {
+  const rows = (await db()`
+    select p.receipt_no, to_char(p.payment_date, 'YYYY-MM-DD') as date, p.amount::float8 as amount, p.method, p.note
+    from payments p where p.customer_id = ${customerId}::bigint
+    order by p.payment_date desc, p.created_at desc`) as Row[];
+  return rows.map((r) => ({ receiptNo: n(r.receipt_no), date: s(r.date), amount: n(r.amount), method: s(r.method), note: s(r.note) }));
+}
+
+/** পোর্টালে ইনভয়েস দেখার আগে: এটা কি এই ক্লায়েন্টের? */
+export async function invoiceBelongsTo(voucherNo: number, customerId: number): Promise<boolean> {
+  if (!Number.isInteger(voucherNo) || voucherNo <= 0) return false;
+  const rows = (await db()`
+    select 1 from vouchers where voucher_no = ${voucherNo}::int and customer_id = ${customerId}::bigint`) as Row[];
+  return rows.length > 0;
 }
