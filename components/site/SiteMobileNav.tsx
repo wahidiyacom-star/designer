@@ -31,7 +31,6 @@ export default function SiteMobileNav({ info }: { info: Info }) {
         {tab('/', 'হোম', 'home')}
         {tab('/portfolio', 'পোর্টফোলিও', 'image')}
         {tab('/order', 'অর্ডার', 'order')}
-        <a href="/#services" className="m-tab"><Icon name="services" size={22} /><span>সেবা</span></a>
         <button type="button" className={`m-tab ${open ? 'active' : ''}`} onClick={() => setOpen(true)}>
           <Icon name="menu" size={22} />
           <span>মেনু</span>
