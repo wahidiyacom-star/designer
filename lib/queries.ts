@@ -328,7 +328,10 @@ export async function getInvoice(voucherNo: number, today: string): Promise<Invo
                  where p.customer_id = v.customer_id and p.voucher_id is distinct from v.id
                    and (p.payment_date, p.created_at) < (v.voucher_date, v.created_at)), 0))::float8 as prev_due,
       coalesce(lp.amount, 0)::float8 as cash_paid, lp.receipt_no as cash_receipt_no,
-      st.status, st.paid_amount::float8 as paid_amount
+      st.status, st.paid_amount::float8 as paid_amount,
+      coalesce((select json_agg(json_build_object('description', i.description, 'category', i.category, 'unit', i.unit,
+                  'qty', i.qty::float8, 'rate', i.rate::float8, 'amount', i.amount::float8) order by i.position)
+                from voucher_items i where i.voucher_id = v.id), '[]'::json) as items
     from vouchers v
     join customers c on c.id = v.customer_id
     join invoice_status st on st.id = v.id
@@ -336,9 +339,8 @@ export async function getInvoice(voucherNo: number, today: string): Promise<Invo
     where v.voucher_no = ${voucherNo}::int`) as Row[];
   if (!rows.length) return null;
   const r = rows[0];
-  const items = (await sql`
-    select description, category, unit, qty::float8 as qty, rate::float8 as rate, amount::float8 as amount
-    from voucher_items where voucher_id = ${n(r.id)}::bigint order by position`) as Row[];
+  // আইটেমগুলো একই কুয়েরিতে আসে — ডাটাবেসে একবারই যেতে হয়
+  const items = (Array.isArray(r.items) ? r.items : JSON.parse(s(r.items) || '[]')) as Row[];
   const dueDate = r.due_date ? s(r.due_date) : null;
   return {
     id: n(r.id),
