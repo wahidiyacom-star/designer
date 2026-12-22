@@ -3372,3 +3372,32 @@ button.pf-card {
     max-height: 100%;
   }
 }
+
+/* রেটিং: তারকা সবসময় সোনালি (পাশের লেখার রং যেন তারকায় না লাগে) */
+.stars .stars-bg {
+  color: #e5e7eb;
+}
+.stars .stars-fg {
+  color: #f59e0b;
+}
+.pkg-rating > span:not(.stars),
+.pd-rating > span:not(.stars) {
+  color: #92400e;
+}
+.pkg-rating {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 2px 9px 2px 7px;
+  font-size: 13px;
+  margin: 2px 0 1px;
+}
+.pkg-rating b,
+.pd-rating b {
+  color: #b45309;
+  font-weight: 700;
+}
+.pkg-rating .stars,
+.pd-rating .stars {
+  text-shadow: 0 1px 0 rgba(180, 83, 9, 0.15);
+}
