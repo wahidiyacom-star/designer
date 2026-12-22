@@ -9,10 +9,9 @@ import { groups, type NavLink } from './Sidebar';
 
 /** মোবাইলে (≤৭৬৭px) অ্যাপের মতো উপরের বার, নিচের ট্যাব বার আর “আরও” শিট। ডেস্কটপে CSS দিয়ে লুকানো থাকে। */
 
-const TABS = [
+const TABS: { href: string; label: string; icon: string; fab?: boolean }[] = [
   { href: '/dashboard', label: 'হোম', icon: 'home' },
   { href: '/invoices', label: 'ইনভয়েস', icon: 'invoice' },
-  { href: '/invoices/new', label: 'নতুন', icon: 'plus', fab: true },
   { href: '/payments', label: 'পেমেন্ট', icon: 'payment' },
 ];
 
