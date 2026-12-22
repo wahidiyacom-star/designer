@@ -3009,3 +3009,106 @@ tr.svc-off td.num {
 .pkg-actions {
   padding-top: 8px;
 }
+
+/* হোমপেজের ব্যানার স্লাইডার */
+.hero-banner {
+  padding: 22px 0 36px;
+}
+.hero-slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  aspect-ratio: 3 / 1;
+  background: var(--accent-soft);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+}
+.hs-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+.hs-slide a,
+.hs-slide picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hs-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hs-arrow {
+  position: absolute;
+  top: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  padding-bottom: 4px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hero-slider:hover .hs-arrow {
+  opacity: 1;
+}
+.hs-arrow.l {
+  left: 14px;
+}
+.hs-arrow.r {
+  right: 14px;
+}
+.hs-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.hs-dots button {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: width 0.25s;
+}
+.hs-dots button.on {
+  width: 24px;
+  background: #fff;
+}
+@media (max-width: 767px) {
+  .hero-banner {
+    padding: 12px 0 24px;
+  }
+  .hero-slider {
+    border-radius: 14px;
+  }
+  /* মোবাইলের আলাদা ছবি থাকলে ৪:৩ */
+  .hero-slider:has(img.has-m) {
+    aspect-ratio: 4 / 3;
+  }
+  .hs-arrow {
+    display: none;
+  }
+  .hero-banner .btn-lg {
+    flex: 1 1 0;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    font-size: 16px;
+  }
+}

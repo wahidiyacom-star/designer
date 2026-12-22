@@ -5,7 +5,7 @@ import { put } from '@vercel/blob';
 export const blobReady = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
 /** ছোট থাম্বনেইল ছবি Blob-এ রাখে, পাবলিক URL ফেরত দেয় */
-export async function saveThumb(folder: 'services' | 'portfolio', file: File): Promise<string> {
+export async function saveThumb(folder: 'services' | 'portfolio' | 'banners', file: File): Promise<string> {
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
   const res = await put(`${folder}/thumb.${ext}`, file, {
     access: 'public',

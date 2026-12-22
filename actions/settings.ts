@@ -28,6 +28,16 @@ const schema = z.object({
   siteHeadline: z.string().trim().max(150),
   siteIntro: z.string().trim().max(600),
   siteWhatsapp: z.string().trim().max(30),
+  heroBanners: z
+    .array(
+      z.object({
+        img: z.string().trim().max(500).refine((v) => /^https?:\/\//.test(v), 'ব্যানারের ছবি দিন।'),
+        mobile: z.string().trim().max(500).refine((v) => !v || /^https?:\/\//.test(v), 'মোবাইলের ব্যানারের লিংক সঠিক নয়।'),
+        link: z.string().trim().max(300).refine((v) => !v || /^(https?:\/\/|\/)/.test(v), 'ব্যানারের লিংক https:// বা / দিয়ে শুরু হতে হবে।'),
+        alt: z.string().trim().max(150),
+      }),
+    )
+    .max(6, 'সর্বোচ্চ ৬টি ব্যানার।'),
   siteFacebook: z.string().trim().max(200).refine((v) => !v || /^https?:\/\//.test(v), 'ফেসবুক লিংক https:// দিয়ে শুরু হতে হবে।'),
 });
 
@@ -35,7 +45,9 @@ export type SettingsPayload = z.input<typeof schema>;
 
 export async function saveSettings(payload: SettingsPayload): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireAuth();
-  const p = schema.safeParse(payload);
+  // ছবি ছাড়া খালি ব্যানার বাদ
+  const clean = { ...payload, heroBanners: (payload.heroBanners ?? []).filter((b) => b.img?.trim()) };
+  const p = schema.safeParse(clean);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? 'তথ্য সঠিক নয়।' };
   try {
     await dbSave(p.data);

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { saveSettings, type SettingsPayload } from '@/actions/settings';
+import BannerEditor from './BannerEditor';
 
 /** ছবি ব্রাউজারেই ছোট করে (সর্বোচ্চ ৪০০px) data URL বানায় */
 function resizeImage(file: File): Promise<string> {
@@ -80,6 +81,11 @@ export default function SettingsForm({ initial }: { initial: SettingsPayload }) 
                 <label htmlFor="site-on" className="form-check-label">পাবলিক ওয়েবসাইট চালু (বন্ধ থাকলে মূল ঠিকানায় শুধু লগইন পেজ আসবে)</label>
               </div>
             </div>
+            <div className="col-12">
+              <label className="form-label">হোমপেজের ব্যানার</label>
+              <BannerEditor value={f.heroBanners ?? []} onChange={(v) => set('heroBanners', v)} />
+            </div>
+            <div className="col-12 small-muted">ব্যানার না থাকলে হোমপেজে নিচের শিরোনাম ও পরিচিতি দেখাবে।</div>
             <div className="col-12"><label className="form-label">বড় শিরোনাম</label><input className="form-control" value={f.siteHeadline} onChange={text('siteHeadline')} /></div>
             <div className="col-12"><label className="form-label">পরিচিতি</label><textarea className="form-control" rows={3} value={f.siteIntro} onChange={text('siteIntro')} /></div>
             <div className="col-md-5"><label className="form-label">WhatsApp নম্বর (অর্ডারের জন্য)</label><input className="form-control" value={f.siteWhatsapp} placeholder="01XXXXXXXXX" onChange={text('siteWhatsapp')} /></div>

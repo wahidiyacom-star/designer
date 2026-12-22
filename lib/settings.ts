@@ -25,7 +25,11 @@ export type Settings = {
   siteIntro: string;
   siteWhatsapp: string;
   siteFacebook: string;
+  /** হোমপেজের উপরের ব্যানার (একাধিক হলে নিজে থেকে পাল্টায়) */
+  heroBanners: HeroBanner[];
 };
+
+export type HeroBanner = { img: string; mobile: string; link: string; alt: string };
 
 export const DEFAULT_SETTINGS: Settings = {
   businessName: process.env.SHOP_NAME || 'জুনিয়র কালার গ্রাফিক্স',
@@ -48,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   siteIntro: 'বইয়ের প্রচ্ছদ, ইনার পেজ মেকআপ, লোগো, পোস্টার — সব ধরনের গ্রাফিক্স ডিজাইন। নির্ধারিত সময়ে, প্রিন্ট-রেডি ফাইলসহ।',
   siteWhatsapp: '',
   siteFacebook: '',
+  heroBanners: [],
 };
 
 /** এক রিকোয়েস্টে একবারই ডাটাবেস থেকে পড়ে */

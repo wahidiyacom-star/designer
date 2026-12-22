@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import HeroSlider from '@/components/site/HeroSlider';
 import PackageCarousel from '@/components/site/PackageCarousel';
 import PortfolioCard from '@/components/site/PortfolioCard';
 import { imageSrc } from '@/lib/drive';
@@ -20,31 +21,44 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="site-wrap row align-items-center g-5">
-          <div className="col-lg-6">
-            {s.tagline && <div className="badge-status st-unpaid mb-3">{s.tagline}</div>}
-            <h1 className="mb-3">{s.siteHeadline || s.businessName}</h1>
-            <p className="lead mb-4">{s.siteIntro}</p>
-            <div className="d-flex flex-wrap gap-2">
+      {s.heroBanners?.length ? (
+        <section className="hero hero-banner">
+          <div className="site-wrap">
+            <h1 className="visually-hidden">{s.siteHeadline || s.businessName}</h1>
+            <HeroSlider banners={s.heroBanners} />
+            <div className="d-flex flex-wrap gap-2 mt-3 mt-md-4">
               <Link href="/order" className="btn btn-primary btn-lg px-4">অর্ডার করুন</Link>
               <Link href="/portfolio" className="btn btn-outline-primary btn-lg px-4">আমাদের কাজ দেখুন</Link>
             </div>
           </div>
-          {collage.length > 0 && (
+        </section>
+      ) : (
+      <section className="hero">
+          <div className="site-wrap row align-items-center g-5">
             <div className="col-lg-6">
-              <div className="hero-collage">
-                {collage.map((p) => (
-                  <div className="img" key={p.id}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageSrc(p.imageUrl, 700)} alt={p.title} referrerPolicy="no-referrer" />
-                  </div>
-                ))}
+              {s.tagline && <div className="badge-status st-unpaid mb-3">{s.tagline}</div>}
+              <h1 className="mb-3">{s.siteHeadline || s.businessName}</h1>
+              <p className="lead mb-4">{s.siteIntro}</p>
+              <div className="d-flex flex-wrap gap-2">
+                <Link href="/order" className="btn btn-primary btn-lg px-4">অর্ডার করুন</Link>
+                <Link href="/portfolio" className="btn btn-outline-primary btn-lg px-4">আমাদের কাজ দেখুন</Link>
               </div>
             </div>
-          )}
-        </div>
-      </section>
+            {collage.length > 0 && (
+              <div className="col-lg-6">
+                <div className="hero-collage">
+                  {collage.map((p) => (
+                    <div className="img" key={p.id}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imageSrc(p.imageUrl, 700)} alt={p.title} referrerPolicy="no-referrer" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {services.length > 0 && (
         <section className="section" id="services">

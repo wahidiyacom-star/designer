@@ -29,7 +29,7 @@ export default function ThumbUpload({
 }: {
   value: string;
   onChange: (url: string) => void;
-  folder: 'services' | 'portfolio';
+  folder: 'services' | 'portfolio' | 'banners';
   maxWidth?: number;
   height?: number;
 }) {

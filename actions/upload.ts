@@ -12,7 +12,8 @@ export async function uploadThumb(formData: FormData): Promise<Result> {
   await requireAuth();
   if (!blobReady()) return { ok: false, error: 'Vercel Blob এখনো চালু করা হয়নি — Vercel → Storage → Blob তৈরি করে এই প্রজেক্টে Connect করুন, তারপর Redeploy।' };
   const file = formData.get('file');
-  const folder = formData.get('folder') === 'services' ? 'services' : 'portfolio';
+  const f = formData.get('folder');
+  const folder = f === 'services' || f === 'banners' ? f : 'portfolio';
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'ছবি পাওয়া যায়নি।' };
   if (!TYPES.includes(file.type)) return { ok: false, error: 'শুধু JPG, PNG বা WebP ছবি দেওয়া যাবে।' };
   if (file.size > 3 * 1024 * 1024) return { ok: false, error: 'ছবিটা অনেক বড় (৩ MB-এর বেশি)।' };
