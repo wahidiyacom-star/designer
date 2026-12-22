@@ -6,6 +6,7 @@ import { requireAuth } from '@/lib/auth';
 import { isISODate, round2 } from '@/lib/format';
 import { normalizeMobile } from '@/lib/phone';
 import { createInvoice, deleteInvoice as dbDeleteInvoice, updateInvoice } from '@/lib/queries';
+import { linkOrderToInvoice } from '@/lib/site';
 
 const itemSchema = z
   .object({
@@ -19,6 +20,8 @@ const itemSchema = z
 
 const invoiceSchema = z.object({
   voucherNo: z.number().int().positive().nullable(),
+  /** অনলাইন অর্ডার থেকে তৈরি হলে */
+  orderId: z.number().int().positive().nullable().optional(),
   date: z.string().refine(isISODate, 'ইনভয়েসের তারিখ সঠিক নয়।'),
   dueDate: z.string().nullable(),
   mobile: z.string(),
@@ -68,6 +71,7 @@ export async function saveInvoice(payload: InvoicePayload): Promise<ActionResult
   try {
     const voucherNo = d.voucherNo ? await updateInvoice(d.voucherNo, input) : await createInvoice(input);
     if (!voucherNo) return { ok: false, error: 'ইনভয়েসটি পাওয়া যায়নি (হয়তো মুছে ফেলা হয়েছে)।' };
+    if (!d.voucherNo && d.orderId) await linkOrderToInvoice(d.orderId, voucherNo).catch((e) => console.error(e));
     revalidatePath('/', 'layout');
     return { ok: true, voucherNo };
   } catch (e) {

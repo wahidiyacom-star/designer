@@ -13,7 +13,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: 'পাসওয়ার্ড সঠিক নয়।' };
   }
   await createSession();
-  redirect('/');
+  redirect('/dashboard');
 }
 
 export async function logout() {

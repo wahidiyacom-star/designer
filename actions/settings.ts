@@ -24,6 +24,11 @@ const schema = z.object({
   terms: z.string().trim().max(2000),
   footerNote: z.string().trim().max(300),
   showPrevDue: z.boolean(),
+  siteEnabled: z.boolean(),
+  siteHeadline: z.string().trim().max(150),
+  siteIntro: z.string().trim().max(600),
+  siteWhatsapp: z.string().trim().max(30),
+  siteFacebook: z.string().trim().max(200).refine((v) => !v || /^https?:\/\//.test(v), 'ফেসবুক লিংক https:// দিয়ে শুরু হতে হবে।'),
 });
 
 export type SettingsPayload = z.input<typeof schema>;

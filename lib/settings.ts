@@ -19,6 +19,12 @@ export type Settings = {
   terms: string;
   footerNote: string;
   showPrevDue: boolean;
+  // ওয়েবসাইট
+  siteEnabled: boolean;
+  siteHeadline: string;
+  siteIntro: string;
+  siteWhatsapp: string;
+  siteFacebook: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -37,6 +43,11 @@ export const DEFAULT_SETTINGS: Settings = {
   terms: '',
   footerNote: 'আমাদের সেবা নেওয়ার জন্য ধন্যবাদ!',
   showPrevDue: true,
+  siteEnabled: true,
+  siteHeadline: 'আপনার বই ও ব্র্যান্ডের জন্য যত্নের ডিজাইন',
+  siteIntro: 'বইয়ের প্রচ্ছদ, ইনার পেজ মেকআপ, লোগো, পোস্টার — সব ধরনের গ্রাফিক্স ডিজাইন। নির্ধারিত সময়ে, প্রিন্ট-রেডি ফাইলসহ।',
+  siteWhatsapp: '',
+  siteFacebook: '',
 };
 
 /** এক রিকোয়েস্টে একবারই ডাটাবেস থেকে পড়ে */

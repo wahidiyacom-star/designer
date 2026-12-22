@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
 import { round2 } from '@/lib/format';
-import { addServices, deleteService as dbDelete, setServiceActive, upsertService } from '@/lib/queries';
+import { isHttpUrl } from '@/lib/drive';
+import { addServices, deleteService as dbDelete, setServiceActive, setServicePublic, upsertService } from '@/lib/queries';
 
 const schema = z.object({
   id: z.number().int().positive().nullable(),
@@ -12,6 +13,9 @@ const schema = z.object({
   unit: z.string().trim().max(30),
   rate: z.number().min(0, 'দর ঋণাত্মক হতে পারে না।').max(1_000_000_000),
   active: z.boolean(),
+  isPublic: z.boolean(),
+  description: z.string().trim().max(600),
+  imageUrl: z.string().trim().max(500).refine(isHttpUrl, 'ছবির লিংক সঠিক নয় (https:// দিয়ে শুরু হতে হবে)।'),
 });
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -38,6 +42,20 @@ export async function toggleService(id: number, active: boolean): Promise<Result
   try {
     await setServiceActive(id, active);
     revalidatePath('/services');
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: 'বদলাতে সমস্যা হয়েছে।' };
+  }
+}
+
+/** ওয়েবসাইটে প্যাকেজ হিসেবে দেখাবে কিনা */
+export async function toggleServicePublic(id: number, isPublic: boolean): Promise<Result> {
+  await requireAuth();
+  try {
+    await setServicePublic(id, isPublic);
+    revalidatePath('/services');
+    revalidatePath('/');
     return { ok: true };
   } catch (e) {
     console.error(e);

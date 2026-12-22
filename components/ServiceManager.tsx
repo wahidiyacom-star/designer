@@ -2,13 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { addStarterServices, deleteService, saveService, toggleService } from '@/actions/services';
+import { addStarterServices, deleteService, saveService, toggleService, toggleServicePublic } from '@/actions/services';
+import { imageSrc } from '@/lib/drive';
 import { formatMoney, parseNum } from '@/lib/format';
 
-type Svc = { id: number; name: string; unit: string; rate: number; active: boolean };
-type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean };
+type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string };
+type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean; isPublic: boolean; description: string; imageUrl: string };
 
-const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true };
+const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '' };
 
 export default function ServiceManager({ services }: { services: Svc[] }) {
   const router = useRouter();
@@ -25,7 +26,11 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
       router.refresh();
     });
 
-  const submit = () => run(() => saveService({ id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active }), () => setDraft(blank));
+  const submit = () =>
+    run(
+      () => saveService({ id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active, isPublic: draft.isPublic, description: draft.description, imageUrl: draft.imageUrl }),
+      () => setDraft(blank),
+    );
 
   return (
     <div className="row g-3">
@@ -49,6 +54,22 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
               <input id="svc-active" type="checkbox" className="form-check-input" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />
               <label htmlFor="svc-active" className="form-check-label">ইনভয়েসে সাজেশন হিসেবে দেখাবে</label>
             </div>
+            <div className="form-check mb-2">
+              <input id="svc-public" type="checkbox" className="form-check-input" checked={draft.isPublic} onChange={(e) => setDraft({ ...draft, isPublic: e.target.checked })} />
+              <label htmlFor="svc-public" className="form-check-label">ওয়েবসাইটে প্যাকেজ হিসেবে দেখাবে</label>
+            </div>
+            {draft.isPublic && (
+              <div className="border rounded-3 p-2 mb-3 bg-light">
+                <label className="form-label">ওয়েবসাইটের বিবরণ</label>
+                <textarea className="form-control form-control-sm mb-2" rows={3} value={draft.description} placeholder="যেমন: ২টি কনসেপ্ট, ৩ বার রিভিশন, প্রিন্ট-রেডি ফাইল" onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+                <label className="form-label">ছবির লিংক (Google Drive)</label>
+                <input className="form-control form-control-sm" value={draft.imageUrl} placeholder="https://drive.google.com/file/d/…" onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} />
+                {imageSrc(draft.imageUrl) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imageSrc(draft.imageUrl, 400)} alt="" className="mt-2 rounded border" style={{ maxHeight: 120, maxWidth: '100%' }} />
+                )}
+              </div>
+            )}
             {error && <div className="alert alert-danger py-2">{error}</div>}
             <div className="d-flex gap-2">
               <button className="btn btn-primary flex-fill" disabled={pending} onClick={submit}>{draft.id ? 'আপডেট' : 'যোগ করুন'}</button>
@@ -70,7 +91,7 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
           ) : (
             <div className="table-responsive">
               <table className="table table-clean">
-                <thead><tr><th style={{ width: 70 }}>সক্রিয়</th><th>কাজের ধরন</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
+                <thead><tr><th style={{ width: 70 }}>সক্রিয়</th><th>কাজের ধরন</th><th>একক</th><th className="num">দর</th><th style={{ width: 90 }}>ওয়েবসাইটে</th><th></th></tr></thead>
                 <tbody>
                   {services.map((s) => (
                     <tr key={s.id}>
@@ -90,8 +111,14 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
                       <td className={`fw-medium ${s.active ? '' : 'opacity-50'}`}>{s.name}{!s.active && <span className="small-muted"> (বন্ধ)</span>}</td>
                       <td>{s.unit || '—'}</td>
                       <td className={`num ${s.rate === 0 ? 'text-danger' : ''}`}>{s.rate === 0 ? 'দর বসানো হয়নি' : `${formatMoney(s.rate)} ৳`}</td>
+                      <td>
+                        <div className="form-check form-switch m-0" title="ওয়েবসাইটে প্যাকেজ হিসেবে দেখাবে">
+                          <input className="form-check-input" type="checkbox" role="switch" checked={s.isPublic} disabled={pending}
+                            onChange={(e) => run(() => toggleServicePublic(s.id, e.target.checked))} aria-label={`${s.name} ওয়েবসাইটে দেখাবে`} />
+                        </div>
+                      </td>
                       <td className="text-end text-nowrap">
-                        <button className="btn btn-sm btn-light" onClick={() => setDraft({ id: s.id, name: s.name, unit: s.unit, rate: String(s.rate), active: s.active })}>এডিট</button>{' '}
+                        <button className="btn btn-sm btn-light" onClick={() => setDraft({ id: s.id, name: s.name, unit: s.unit, rate: String(s.rate), active: s.active, isPublic: s.isPublic, description: s.description, imageUrl: s.imageUrl })}>এডিট</button>{' '}
                         <button className="btn btn-sm btn-light text-danger" disabled={pending}
                           onClick={() => confirm(`"${s.name}" সেবাটি তালিকা থেকে মুছবেন? আগের ইনভয়েসে কোনো প্রভাব পড়বে না।`) && run(() => deleteService(s.id))}>মুছুন</button>
                       </td>

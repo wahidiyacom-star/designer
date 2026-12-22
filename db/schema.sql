@@ -83,6 +83,48 @@ create table if not exists services (
   created_at  timestamptz   not null default now()
 );
 
+-- ওয়েবসাইটে প্যাকেজ হিসেবে দেখানোর জন্য
+alter table services add column if not exists public      boolean not null default false;
+alter table services add column if not exists description text    not null default '';
+alter table services add column if not exists image_url   text    not null default '';   -- Google Drive লিংক
+
+-- ---------- ওয়েবসাইট: পোর্টফোলিও ----------
+create table if not exists portfolio_items (
+  id           bigserial   primary key,
+  title        text        not null,
+  category     text        not null default '',
+  client_name  text        not null default '',
+  description  text        not null default '',
+  image_url    text        not null default '',   -- Google Drive লিংক
+  link_url     text        not null default '',   -- বড় ছবি / পুরো কাজের লিংক (ঐচ্ছিক)
+  published    boolean     not null default true,
+  sort         integer     not null default 0,
+  created_at   timestamptz not null default now()
+);
+create index if not exists portfolio_pub_idx on portfolio_items (published, sort, id);
+
+-- ---------- ওয়েবসাইট: অনলাইন অর্ডার ----------
+create sequence if not exists order_no_seq start with 1001 minvalue 1;
+create table if not exists orders (
+  id              bigserial   primary key,
+  order_no        integer     not null unique default nextval('order_no_seq'),
+  name            text        not null,
+  mobile          varchar(20) not null,
+  email           text        not null default '',
+  company         text        not null default '',
+  service         text        not null default '',
+  details         text        not null default '',
+  reference_link  text        not null default '',   -- ক্লায়েন্টের পাঠানো ফাইলের Google Drive লিংক
+  budget          text        not null default '',
+  deadline        date,
+  status          text        not null default 'new' check (status in ('new', 'contacted', 'converted', 'cancelled')),
+  admin_note      text        not null default '',
+  voucher_id      bigint      references vouchers(id) on delete set null,
+  created_at      timestamptz not null default now()
+);
+alter sequence order_no_seq owned by orders.order_no;
+create index if not exists orders_status_idx on orders (status, created_at desc);
+
 -- ---------- প্রতিষ্ঠানের সেটিংস (একটি সারি) ----------
 create table if not exists app_settings (
   id          integer     primary key default 1 check (id = 1),

@@ -69,6 +69,25 @@ export default function SettingsForm({ initial }: { initial: SettingsPayload }) 
         </div>
 
         <div className="panel mb-3">
+          <div className="panel-head">
+            <h2>ওয়েবসাইট</h2>
+            <a href="/" target="_blank" rel="noreferrer" className="small">ওয়েবসাইট দেখুন ↗</a>
+          </div>
+          <div className="panel-body row g-3">
+            <div className="col-12">
+              <div className="form-check form-switch">
+                <input id="site-on" type="checkbox" className="form-check-input" role="switch" checked={f.siteEnabled} onChange={(e) => set('siteEnabled', e.target.checked)} />
+                <label htmlFor="site-on" className="form-check-label">পাবলিক ওয়েবসাইট চালু (বন্ধ থাকলে মূল ঠিকানায় শুধু লগইন পেজ আসবে)</label>
+              </div>
+            </div>
+            <div className="col-12"><label className="form-label">বড় শিরোনাম</label><input className="form-control" value={f.siteHeadline} onChange={text('siteHeadline')} /></div>
+            <div className="col-12"><label className="form-label">পরিচিতি</label><textarea className="form-control" rows={3} value={f.siteIntro} onChange={text('siteIntro')} /></div>
+            <div className="col-md-5"><label className="form-label">WhatsApp নম্বর (অর্ডারের জন্য)</label><input className="form-control" value={f.siteWhatsapp} placeholder="01XXXXXXXXX" onChange={text('siteWhatsapp')} /></div>
+            <div className="col-md-7"><label className="form-label">ফেসবুক পেজের লিংক</label><input className="form-control" value={f.siteFacebook} placeholder="https://facebook.com/…" onChange={text('siteFacebook')} /></div>
+          </div>
+        </div>
+
+        <div className="panel mb-3">
           <div className="panel-head"><h2>ইনভয়েসের লেখা</h2></div>
           <div className="panel-body row g-3">
             <div className="col-12">

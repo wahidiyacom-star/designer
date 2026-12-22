@@ -9,7 +9,7 @@ import Icon from './Icon';
 const groups = [
   {
     title: '',
-    links: [{ href: '/', label: 'ড্যাশবোর্ড', icon: 'dashboard' }],
+    links: [{ href: '/dashboard', label: 'ড্যাশবোর্ড', icon: 'dashboard' }],
   },
   {
     title: 'বিলিং',
@@ -31,6 +31,14 @@ const groups = [
     links: [{ href: '/reports', label: 'কাজের রিপোর্ট', icon: 'report' }],
   },
   {
+    title: 'ওয়েবসাইট',
+    links: [
+      { href: '/orders', label: 'অনলাইন অর্ডার', icon: 'invoice', badge: 'orders' },
+      { href: '/website/portfolio', label: 'পোর্টফোলিও', icon: 'services' },
+      { href: '/', label: 'ওয়েবসাইট দেখুন ↗', icon: 'dashboard', external: true },
+    ],
+  },
+  {
     title: 'সেটআপ',
     links: [
       { href: '/services', label: 'সেবা ও দর', icon: 'services' },
@@ -49,12 +57,13 @@ function Brand({ name, logo }: { name: string; logo: string }) {
   );
 }
 
-export default function Sidebar({ businessName, logo }: { businessName: string; logo: string }) {
+type NavLink = { href: string; label: string; icon: string; badge?: string; external?: boolean };
+
+export default function Sidebar({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
     if (href === '/invoices') return pathname === '/invoices' || /^\/invoices\/\d+/.test(pathname);
     return pathname.startsWith(href);
   };
@@ -67,7 +76,7 @@ export default function Sidebar({ businessName, logo }: { businessName: string; 
       </div>
       <div className={`sidebar-backdrop no-print ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
       <aside className={`sidebar no-print ${open ? 'open' : ''}`}>
-        <Link href="/" className="sidebar-brand" onClick={() => setOpen(false)}>
+        <Link href="/dashboard" className="sidebar-brand" onClick={() => setOpen(false)}>
           <Brand name={businessName} logo={logo} />
           <span className="name">{businessName}</span>
         </Link>
@@ -75,12 +84,20 @@ export default function Sidebar({ businessName, logo }: { businessName: string; 
           {groups.map((g) => (
             <div key={g.title || 'main'}>
               {g.title && <div className="sidebar-section">{g.title}</div>}
-              {g.links.map((l) => (
-                <Link key={l.href} href={l.href} className={`sidebar-link ${isActive(l.href) ? 'active' : ''}`} onClick={() => setOpen(false)}>
-                  <Icon name={l.icon} />
-                  {l.label}
-                </Link>
-              ))}
+              {(g.links as NavLink[]).map((l) =>
+                l.external ? (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="sidebar-link">
+                    <Icon name={l.icon} />
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link key={l.href} href={l.href} className={`sidebar-link ${isActive(l.href) ? 'active' : ''}`} onClick={() => setOpen(false)}>
+                    <Icon name={l.icon} />
+                    {l.label}
+                    {l.badge === 'orders' && newOrders > 0 && <span className="badge-new">{newOrders}</span>}
+                  </Link>
+                ),
+              )}
             </div>
           ))}
         </nav>

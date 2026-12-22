@@ -15,6 +15,7 @@ export type ServiceOption = { name: string; unit: string; rate: number };
 
 export type InvoiceFormInitial = {
   voucherNo: number | null;
+  orderId?: number | null;
   date: string;
   dueDate: string;
   mobile: string;
@@ -172,6 +173,7 @@ export default function InvoiceForm({
     startTransition(async () => {
       const r = await saveInvoice({
         voucherNo: initial.voucherNo,
+        orderId: initial.orderId ?? null,
         date,
         dueDate: dueDate || null,
         mobile,

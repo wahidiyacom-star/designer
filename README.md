@@ -16,6 +16,16 @@ Next.js 16 + Neon (PostgreSQL) + Vercel-এ চলে।
 - **প্রিন্ট / PDF** — ব্র্যান্ডেড ইনভয়েস, মানি রিসিট ও স্টেটমেন্ট (A4)
 - **পাসওয়ার্ড লগইন** ও **পুরনো Google Sheet থেকে ইমপোর্ট**
 
+## পাবলিক ওয়েবসাইট
+
+মূল ঠিকানায় (`/`) প্রতিষ্ঠানের ওয়েবসাইট, লগইন ছাড়াই দেখা যায়। হিসাবের অংশ `/dashboard`-এ, পাসওয়ার্ড দিয়ে।
+
+- **হোম** — শিরোনাম, পরিচিতি, সেবা ও প্যাকেজ (দামসহ), সাম্প্রতিক কাজ, কাজের ধাপ, যোগাযোগ
+- **পোর্টফোলিও** (`/portfolio`) — ধরন অনুযায়ী ফিল্টার
+- **অর্ডার** (`/order`) — ক্লায়েন্ট ফর্ম পূরণ করেন, অ্যাডমিনের **অনলাইন অর্ডার** পেজে আসে → এক ক্লিকে ইনভয়েস
+- ছবি **Google Drive** লিংক থেকে দেখায় — Drive-এ ফাইলটি *Anyone with the link → Viewer* করে শেয়ার করতে হবে
+- কোন সেবা ওয়েবসাইটে যাবে: **সেবা ও দর** পেজে “ওয়েবসাইটে” সুইচ; লেখা ও WhatsApp নম্বর: **সেটিংস → ওয়েবসাইট**
+
 ## সেটআপ
 
 1. **Neon** → SQL Editor-এ `db/schema.sql`-এর পুরোটা চালান। আগের ভার্সনের ডাটাবেসেও এটা নিরাপদে চলে — শুধু নতুন কলাম/টেবিল যোগ হয়, কোনো ডাটা মোছে না।
@@ -34,7 +44,8 @@ Next.js 16 + Neon (PostgreSQL) + Vercel-এ চলে।
 ## ফোল্ডার কাঠামো
 
 ```
-app/(app)/      ড্যাশবোর্ড, invoices, payments, clients, ledger, services, settings, import
+app/(site)/     পাবলিক ওয়েবসাইট: হোম, portfolio, order
+app/(app)/      dashboard, invoices, payments, clients, ledger, reports, orders, website/portfolio, services, settings, import
 app/print/      invoice, receipt, statement (প্রিন্ট / PDF)
 actions/        সার্ভার অ্যাকশন (সেভ, মোছা)
 components/     ফর্ম ও UI

@@ -110,7 +110,7 @@ export type ClientBalance = {
   lastActivity: string | null;
 };
 
-export type Service = { id: number; name: string; unit: string; rate: number; active: boolean };
+export type Service = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string };
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -438,23 +438,38 @@ export async function itemSuggestions(): Promise<{ titles: string[]; categories:
 
 export async function listServices(onlyActive = false): Promise<Service[]> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, active from services
+    select id, name, unit, rate::float8 as rate, active, public, description, image_url from services
     where (${onlyActive} = false or active) order by sort, name`) as Row[];
-  return rows.map((r) => ({ id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), active: Boolean(r.active) }));
+  return rows.map((r) => ({
+    id: n(r.id),
+    name: s(r.name),
+    unit: s(r.unit),
+    rate: n(r.rate),
+    active: Boolean(r.active),
+    isPublic: Boolean(r.public),
+    description: s(r.description),
+    imageUrl: s(r.image_url),
+  }));
 }
 
-export async function upsertService(sv: { id: number | null; name: string; unit: string; rate: number; active: boolean }): Promise<'ok' | 'duplicate'> {
+export async function upsertService(sv: { id: number | null; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string }): Promise<'ok' | 'duplicate'> {
   const sql = db();
   const dup = (await sql`select id from services where lower(name) = lower(${sv.name}) and id is distinct from ${sv.id}::bigint`) as Row[];
   if (dup.length) return 'duplicate';
   if (sv.id) {
-    await sql`update services set name = ${sv.name}, unit = ${sv.unit}, rate = ${sv.rate}::numeric, active = ${sv.active}::boolean where id = ${sv.id}::bigint`;
+    await sql`update services set name = ${sv.name}, unit = ${sv.unit}, rate = ${sv.rate}::numeric, active = ${sv.active}::boolean,
+      public = ${sv.isPublic}::boolean, description = ${sv.description}, image_url = ${sv.imageUrl} where id = ${sv.id}::bigint`;
   } else {
     await sql`
-      insert into services (name, unit, rate, active, sort)
-      values (${sv.name}, ${sv.unit}, ${sv.rate}::numeric, ${sv.active}::boolean, coalesce((select max(sort) + 1 from services), 0))`;
+      insert into services (name, unit, rate, active, public, description, image_url, sort)
+      values (${sv.name}, ${sv.unit}, ${sv.rate}::numeric, ${sv.active}::boolean, ${sv.isPublic}::boolean, ${sv.description}, ${sv.imageUrl},
+              coalesce((select max(sort) + 1 from services), 0))`;
   }
   return 'ok';
+}
+
+export async function setServicePublic(id: number, isPublic: boolean) {
+  await db()`update services set public = ${isPublic}::boolean where id = ${id}::bigint`;
 }
 
 export async function setServiceActive(id: number, active: boolean) {

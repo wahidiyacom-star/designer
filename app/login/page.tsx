@@ -8,7 +8,7 @@ export const metadata = { title: 'লগইন' };
 
 export default async function LoginPage() {
   const missing = missingEnv();
-  if (!missing.length && (await isAuthed())) redirect('/');
+  if (!missing.length && (await isAuthed())) redirect('/dashboard');
   const s = missing.includes('DATABASE_URL') ? DEFAULT_SETTINGS : await getSettings();
 
   return (
