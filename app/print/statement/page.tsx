@@ -29,7 +29,7 @@ export default async function PrintStatementPage({ searchParams }: { searchParam
 
   return (
     <>
-      <PrintToolbar links={[{ href: `/ledger?${backQs}`, label: '← স্টেটমেন্টে ফিরুন' }]} />
+      <PrintToolbar closeHref={`/ledger?${backQs}`} />
       <div className="doc">
         <div className="doc-band" />
         <div className="doc-inner">

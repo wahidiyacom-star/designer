@@ -22,12 +22,8 @@ export default async function PrintReceiptPage({ params, searchParams }: { param
       <PrintToolbar
         message={sp.saved === '1' ? `পেমেন্ট সেভ হয়েছে — রিসিট ${num}` : undefined}
         extra={<WhatsAppButton size="md" mobile={p.mobile} text={receiptMessage(s, p)} label="WhatsApp-এ পাঠান" />}
-        links={[
-          { href: '/payments/new', label: '+ নতুন পেমেন্ট', primary: true },
-          { href: '/payments', label: 'পেমেন্ট তালিকা' },
-          { href: `/ledger?mobile=${p.mobile}`, label: 'স্টেটমেন্ট' },
-          ...(p.voucherNo ? [{ href: `/print/invoice/${p.voucherNo}`, label: `ইনভয়েস ${invoiceNo(s, p.voucherNo)}` }] : []),
-        ]}
+        closeHref="/payments"
+        afterSave={sp.saved === '1'}
       />
 
       <div className="doc">

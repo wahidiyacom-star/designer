@@ -31,13 +31,8 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
       <PrintToolbar
         message={sp.saved === '1' ? `ইনভয়েস ${num} সেভ হয়েছে।` : undefined}
         extra={<WhatsAppButton size="md" mobile={v.mobile} text={invoiceMessage(s, v)} label="WhatsApp-এ পাঠান" />}
-        links={[
-          { href: '/invoices/new', label: '+ নতুন ইনভয়েস', primary: true },
-          { href: `/invoices/${v.voucherNo}/edit`, label: 'এডিট' },
-          { href: `/payments/new?mobile=${v.mobile}`, label: 'পেমেন্ট নিন' },
-          { href: `/ledger?mobile=${v.mobile}`, label: 'স্টেটমেন্ট' },
-          { href: '/invoices', label: 'তালিকা' },
-        ]}
+        closeHref="/invoices"
+        afterSave={sp.saved === '1'}
       />
 
       <div className="doc">
