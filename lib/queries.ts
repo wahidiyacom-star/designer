@@ -113,7 +113,7 @@ export type ClientBalance = {
 
 export type Service = {
   id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string;
-  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string;
+  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number;
 };
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
@@ -446,7 +446,7 @@ export async function listServices(onlyActive = false): Promise<Service[]> {
   // নতুন কলামগুলো (schema.sql) না থাকলেও যেন ইনভয়েস পেজ বন্ধ না হয়
   const rows = (await sql`
     select id, name, unit, rate::float8 as rate, active, public, description, image_url,
-           compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags
+           compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
     from services where (${onlyActive} = false or active) order by sort, name`.catch(
     () => sql`select id, name, unit, rate::float8 as rate, active, public, description, image_url
               from services where (${onlyActive} = false or active) order by sort, name`,
@@ -466,7 +466,12 @@ export async function listServices(onlyActive = false): Promise<Service[]> {
     gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
     specs: s(r.specs),
     tags: s(r.tags),
+    views: n(r.views),
   }));
+}
+
+export async function getService(id: number): Promise<Service | null> {
+  return (await listServices(false)).find((x) => x.id === id) ?? null;
 }
 
 export async function upsertService(sv: {

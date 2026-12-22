@@ -27,6 +27,8 @@ const FALLBACK: [RegExp, string][] = [
   [/^\/reports/, 'রিপোর্ট'],
   [/^\/orders/, 'অনলাইন অর্ডার'],
   [/^\/website/, 'পোর্টফোলিও'],
+  [/^\/services\/new/, 'নতুন সেবা'],
+  [/^\/services\/\d+/, 'সেবা এডিট'],
   [/^\/services/, 'সেবা ও দর'],
   [/^\/settings/, 'সেটিংস'],
   [/^\/import/, 'ইমপোর্ট'],
@@ -38,6 +40,7 @@ const DEEP: [RegExp, string][] = [
   [/^\/invoices\/\d+\/edit/, '/invoices'],
   [/^\/payments\/new/, '/payments'],
   [/^\/clients\/edit/, '/clients'],
+  [/^\/services\/(new|\d+\/edit)/, '/services'],
 ];
 
 export default function MobileShell({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
