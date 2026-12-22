@@ -46,19 +46,11 @@ export default function SiteMobileNav({ info }: { info: Info }) {
           <button type="button" className="btn-close" onClick={() => setOpen(false)} aria-label="বন্ধ" />
         </div>
 
-        {/* সবার উপরে লগইন */}
+        {/* সবার উপরে লগইন — চাপলে লগইন পেজে ক্লায়েন্ট/অ্যাডমিন ট্যাব */}
         <div className="m-sheet-group">
-          <div className="m-sheet-label">লগইন</div>
-          <div className="m-login-row">
-            <Link href="/login?as=client" className="m-login-card">
-              <span className="ic"><Icon name="user" size={22} /></span>
-              <span><b>ক্লায়েন্ট লগইন</b><small>মোবাইল নম্বর দিয়ে নিজের হিসাব দেখুন</small></span>
-            </Link>
-            <Link href="/login?as=admin" className="m-login-card dark">
-              <span className="ic"><Icon name="settings" size={22} /></span>
-              <span><b>অ্যাডমিন লগইন</b><small>প্রতিষ্ঠানের ব্যবস্থাপনা</small></span>
-            </Link>
-          </div>
+          <Link href="/login" className="btn btn-primary w-100 py-2 fs-6 fw-semibold d-flex align-items-center justify-content-center gap-2">
+            <Icon name="user" size={20} /> লগইন
+          </Link>
         </div>
 
         <div className="m-sheet-group">
