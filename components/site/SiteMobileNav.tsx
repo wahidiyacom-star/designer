@@ -30,7 +30,7 @@ export default function SiteMobileNav({ info }: { info: Info }) {
       <nav className="m-tabbar no-print">
         {tab('/', 'হোম', 'home')}
         {tab('/portfolio', 'পোর্টফোলিও', 'image')}
-        <Link href="/order" className="m-fab" aria-label="অর্ডার করুন"><Icon name="plus" size={26} /></Link>
+        {tab('/order', 'অর্ডার', 'order')}
         <a href="/#services" className="m-tab"><Icon name="services" size={22} /><span>সেবা</span></a>
         <button type="button" className={`m-tab ${open ? 'active' : ''}`} onClick={() => setOpen(true)}>
           <Icon name="menu" size={22} />

@@ -14,7 +14,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const wa = waNumber(s.siteWhatsapp || s.phone);
   const tabs: TabItem[] = [
     { href: '/account', label: 'আমার হিসাব', icon: 'statement' },
-    ...(s.siteEnabled ? [{ href: '/order', label: 'নতুন অর্ডার', icon: 'plus', fab: true }, { href: '/portfolio', label: 'পোর্টফোলিও', icon: 'image' }] : []),
+    ...(s.siteEnabled ? [{ href: '/order', label: 'নতুন অর্ডার', icon: 'order' }, { href: '/portfolio', label: 'পোর্টফোলিও', icon: 'image' }] : []),
     ...(wa ? [{ href: `https://wa.me/${wa}`, label: 'যোগাযোগ', icon: 'chat', external: true }] : []),
   ];
   return (
