@@ -144,6 +144,16 @@ export default async function PackagePage({ params }: P) {
           </div>
         )}
 
+        <div className="pd-section">
+          <h2 className="pd-h2">কীভাবে অর্ডার করবেন</h2>
+          <ol className="pd-steps">
+            <li><b>অর্ডার ফর্ম পূরণ</b><span>কাজের বিবরণ ও দরকারি ফাইলের Drive লিংক দিন।</span></li>
+            <li><b>আলোচনা</b><span>আমরা যোগাযোগ করে কাজ ও সময় নিশ্চিত করব।</span></li>
+            <li><b>খসড়া ও রিভিশন</b><span>আপনার মতামত অনুযায়ী ঠিক করে দেওয়া হবে।</span></li>
+            <li><b>ফাইনাল ফাইল</b><span>প্রিন্ট-রেডি ফাইল আপনার হাতে।</span></li>
+          </ol>
+        </div>
+
         {behance.length > 0 && (
           <div className="pd-section">
             <div className="d-flex justify-content-between align-items-end gap-2 mb-2">
@@ -170,15 +180,6 @@ export default async function PackagePage({ params }: P) {
           </div>
         )}
 
-        <div className="pd-section">
-          <h2 className="pd-h2">কীভাবে অর্ডার করবেন</h2>
-          <ol className="pd-steps">
-            <li><b>অর্ডার ফর্ম পূরণ</b><span>কাজের বিবরণ ও দরকারি ফাইলের Drive লিংক দিন।</span></li>
-            <li><b>আলোচনা</b><span>আমরা যোগাযোগ করে কাজ ও সময় নিশ্চিত করব।</span></li>
-            <li><b>খসড়া ও রিভিশন</b><span>আপনার মতামত অনুযায়ী ঠিক করে দেওয়া হবে।</span></li>
-            <li><b>ফাইনাল ফাইল</b><span>প্রিন্ট-রেডি ফাইল আপনার হাতে।</span></li>
-          </ol>
-        </div>
 
         {others.length > 0 && (
           <div className="pd-section">
