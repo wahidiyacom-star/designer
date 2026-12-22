@@ -34,6 +34,7 @@ export const groups = [
     links: [
       { href: '/orders', label: 'অনলাইন অর্ডার', icon: 'invoice', badge: 'orders' },
       { href: '/website/portfolio', label: 'পোর্টফোলিও', icon: 'services' },
+      { href: '/reviews', label: 'রিভিউ', icon: 'services', badge: 'reviews' },
       { href: '/', label: 'ওয়েবসাইট দেখুন ↗', icon: 'dashboard', external: true },
     ],
   },
@@ -58,7 +59,7 @@ function Brand({ name, logo }: { name: string; logo: string }) {
 
 export type NavLink = { href: string; label: string; icon: string; badge?: string; external?: boolean };
 
-export default function Sidebar({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
+export default function Sidebar({ businessName, logo, newOrders = 0, newReviews = 0 }: { businessName: string; logo: string; newOrders?: number; newReviews?: number }) {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
@@ -88,6 +89,7 @@ export default function Sidebar({ businessName, logo, newOrders = 0 }: { busines
                     <Icon name={l.icon} />
                     <span className="lbl">{l.label}</span>
                     {l.badge === 'orders' && newOrders > 0 && <span className="badge-new">{newOrders}</span>}
+                    {l.badge === 'reviews' && newReviews > 0 && <span className="badge-new">{newReviews}</span>}
                   </Link>
                 ),
               )}

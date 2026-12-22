@@ -181,3 +181,19 @@ from (
   from vouchers v
   left join (select customer_id, sum(amount) as total from payments group by customer_id) p on p.customer_id = v.customer_id
 ) s;
+
+-- ---------- সেবার রিভিউ (অনুমোদনের পর ওয়েবসাইটে দেখায়) ----------
+create table if not exists reviews (
+  id          bigserial   primary key,
+  service_id  bigint      not null references services(id) on delete cascade,
+  name        text        not null,
+  mobile      varchar(20) not null default '',
+  rating      smallint    not null check (rating between 1 and 5),
+  comment     text        not null default '',
+  status      text        not null default 'pending' check (status in ('pending', 'approved', 'hidden')),
+  verified    boolean     not null default false,   -- মোবাইল নম্বরটি আমাদের ক্লায়েন্টের
+  reply       text        not null default '',      -- প্রতিষ্ঠানের উত্তর
+  created_at  timestamptz not null default now()
+);
+create index if not exists reviews_service_idx on reviews (service_id, status, created_at desc);
+create index if not exists reviews_status_idx  on reviews (status, created_at desc);

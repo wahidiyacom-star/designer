@@ -1,5 +1,6 @@
 import 'server-only';
 import { db, type Row } from './db';
+import { ratingMap } from './reviews';
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -10,19 +11,26 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 export type PublicService = {
   id: number; name: string; unit: string; rate: number; description: string; imageUrl: string;
   compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number; mockup: string;
+  rating: number; reviewCount: number;
 };
+/** অনুমোদিত রিভিউয়ের গড় যোগ করে */
+async function withRatings(list: PublicService[]): Promise<PublicService[]> {
+  if (!list.length) return list;
+  const m = await ratingMap();
+  return list.map((x) => ({ ...x, rating: m.get(x.id)?.avg ?? 0, reviewCount: m.get(x.id)?.count ?? 0 }));
+}
 const toPublic = (r: Row): PublicService => ({
   id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url),
   compareRate: n(r.compare_rate), delivery: s(r.delivery), details: s(r.details),
   gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
-  specs: s(r.specs), tags: s(r.tags), views: n(r.views), mockup: s(r.mockup) || 'auto',
+  specs: s(r.specs), tags: s(r.tags), views: n(r.views), mockup: s(r.mockup) || 'auto', rating: 0, reviewCount: 0,
 });
 
 export async function publicServices(): Promise<PublicService[]> {
   const rows = (await db()`
     select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services where public and active order by sort, name`) as Row[];
-  return rows.map(toPublic);
+  return withRatings(rows.map(toPublic));
 }
 
 /** ওয়েবসাইটের একটি প্যাকেজ (বিস্তারিত পেজের জন্য) */
@@ -30,7 +38,7 @@ export async function publicService(id: number): Promise<PublicService | null> {
   const rows = (await db()`
     select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views, mockup
     from services where id = ${id} and public and active`) as Row[];
-  return rows[0] ? toPublic(rows[0]) : null;
+  return rows[0] ? (await withRatings([toPublic(rows[0])]))[0] : null;
 }
 
 /** ওয়েবসাইটের সার্চ: প্রতিটি শব্দ নাম/বিবরণ/কীওয়ার্ডের কোথাও থাকতে হবে */
@@ -56,7 +64,7 @@ export async function searchServices(q: string, limit = 24): Promise<PublicServi
     )
     order by (case when lower(name) like '%' || ${words[0]} || '%' then 0 else 1 end), views desc, sort, name
     limit ${limit}`) as Row[];
-  return rows.map(toPublic);
+  return withRatings(rows.map(toPublic));
 }
 
 export async function searchPortfolio(q: string, limit = 24): Promise<PortfolioItem[]> {

@@ -3,9 +3,13 @@ import { notFound } from 'next/navigation';
 import PackageCarousel from '@/components/site/PackageCarousel';
 import PackageGallery from '@/components/site/PackageGallery';
 import PortfolioCard from '@/components/site/PortfolioCard';
+import ReviewForm from '@/components/site/ReviewForm';
 import ShareRow from '@/components/site/ShareRow';
+import Stars, { bn } from '@/components/site/Stars';
+import { getPortalClient } from '@/lib/clientAuth';
+import { approvedReviews, ratingSummary } from '@/lib/reviews';
 import { behanceEmbed, behanceLink, behanceProjectId, imageSrc } from '@/lib/drive';
-import { formatMoney } from '@/lib/format';
+import { formatDate, formatMoney } from '@/lib/format';
 import { getSettings } from '@/lib/settings';
 import { bumpServiceView, publicService, publicServices, relatedPortfolio } from '@/lib/site';
 import { waNumber } from '@/lib/wa';
@@ -39,9 +43,12 @@ export default async function PackagePage({ params }: P) {
       const k = l.search(/[:：]/);
       return k > 0 ? { k: l.slice(0, k).trim(), v: l.slice(k + 1).trim() } : { k: l, v: '' };
     });
-  const [works] = await Promise.all([
+  const [works, , summary, reviews, client] = await Promise.all([
     relatedPortfolio([sv.name, ...tags, ...sv.name.split(/\s+/)], 8).catch(() => []),
     bumpServiceView(sv.id).catch(() => undefined),
+    ratingSummary(sv.id).catch(() => ({ avg: 0, count: 0, dist: [0, 0, 0, 0, 0] })),
+    approvedReviews(sv.id).catch(() => []),
+    getPortalClient().catch(() => null),
   ]);
   const wa = waNumber(s.siteWhatsapp || s.phone);
   const ask = encodeURIComponent(`আসসালামু আলাইকুম, "${sv.name}" প্যাকেজ সম্পর্কে জানতে চাই।`);
@@ -75,6 +82,17 @@ export default async function PackagePage({ params }: P) {
     description: sv.description || sv.details,
     image: images.map((u) => imageSrc(u, 1200)),
     brand: { '@type': 'Organization', name: s.businessName },
+    ...(summary.count > 0
+      ? {
+          aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(summary.avg.toFixed(1)), reviewCount: summary.count },
+          review: reviews.slice(0, 5).map((r) => ({
+            '@type': 'Review',
+            author: { '@type': 'Person', name: r.name },
+            reviewRating: { '@type': 'Rating', ratingValue: r.rating },
+            reviewBody: r.comment,
+          })),
+        }
+      : {}),
     ...(sv.rate > 0 ? { offers: { '@type': 'Offer', price: sv.rate, priceCurrency: 'BDT', availability: 'https://schema.org/InStock' } } : {}),
   };
 
@@ -96,6 +114,17 @@ export default async function PackagePage({ params }: P) {
 
           <aside className="pd-side">
             <h1 className="pd-title">{sv.name}</h1>
+            <a href="#reviews" className="pd-rating">
+              {summary.count > 0 ? (
+                <>
+                  <Stars value={summary.avg} size={16} />
+                  <b>{bn(summary.avg, 1)}</b>
+                  <span>· {bn(summary.count)}টি রিভিউ</span>
+                </>
+              ) : (
+                <span>★ প্রথম রিভিউ দিন</span>
+              )}
+            </a>
             <div className="pd-price-row">{price}</div>
 
             {features.length > 0 && (
@@ -152,6 +181,52 @@ export default async function PackagePage({ params }: P) {
             <li><b>খসড়া ও রিভিশন</b><span>আপনার মতামত অনুযায়ী ঠিক করে দেওয়া হবে।</span></li>
             <li><b>ফাইনাল ফাইল</b><span>প্রিন্ট-রেডি ফাইল আপনার হাতে।</span></li>
           </ol>
+        </div>
+
+        <div className="pd-section" id="reviews">
+          <h2 className="pd-h2">রিভিউ</h2>
+          <div className="rv-wrap">
+            <div className="rv-summary">
+              <div className="rv-big">{summary.count ? bn(summary.avg, 1) : '—'}</div>
+              <Stars value={summary.avg} size={18} />
+              <div className="small-muted mt-1">{summary.count ? `${bn(summary.count)}টি রিভিউ` : 'এখনো কোনো রিভিউ নেই'}</div>
+              <div className="rv-bars">
+                {summary.dist.map((c, k) => (
+                  <div key={k} className="rv-bar">
+                    <span>{bn(5 - k)}★</span>
+                    <i><b style={{ width: `${summary.count ? (c / summary.count) * 100 : 0}%` }} /></i>
+                    <span>{bn(c)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3">
+                <ReviewForm serviceId={sv.id} defaultName={client?.name ?? ''} defaultMobile={client?.mobile ?? ''} />
+              </div>
+            </div>
+            <div className="rv-list">
+              {reviews.length === 0 ? (
+                <div className="muted py-4 text-center">এই প্যাকেজে এখনো কেউ রিভিউ দেননি। কাজ নিয়ে থাকলে প্রথম রিভিউটি আপনিই দিন!</div>
+              ) : (
+                reviews.map((r) => (
+                  <div className="rv-item" key={r.id}>
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <span className="rv-avatar">{r.name.trim().charAt(0)}</span>
+                      <b>{r.name}</b>
+                      {r.verified && <span className="rv-verified">✓ যাচাইকৃত ক্লায়েন্ট</span>}
+                      <span className="ms-auto small-muted">{formatDate(r.createdAt)}</span>
+                    </div>
+                    <div className="mt-1"><Stars value={r.rating} size={14} /></div>
+                    {r.comment && <p className="mb-0 mt-1 rv-text">{r.comment}</p>}
+                    {r.reply && (
+                      <div className="rv-reply">
+                        <b>{s.businessName}:</b> {r.reply}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
 
         {behance.length > 0 && (

@@ -6,6 +6,7 @@ import { imageSrc } from '@/lib/drive';
 import { formatMoney } from '@/lib/format';
 import type { PublicService } from '@/lib/site';
 import Mockup from './Mockup';
+import Stars, { bn } from './Stars';
 
 /** সেবার কার্ড এক সারিতে; বেশি হলে দুই পাশে আগে/পরে বাটন, মোবাইলে আঙুলে টেনেও সরানো যায় */
 export default function PackageCarousel({ services }: { services: PublicService[] }) {
@@ -52,6 +53,11 @@ export default function PackageCarousel({ services }: { services: PublicService[
             </Link>
             <div className="body">
               <div className="fw-bold fs-5">{sv.name}</div>
+              {sv.reviewCount > 0 && (
+                <Link href={`/package/${sv.id}#reviews`} className="pkg-rating">
+                  <Stars value={sv.rating} size={13} /> <b>{bn(sv.rating, 1)}</b> <span>({bn(sv.reviewCount)})</span>
+                </Link>
+              )}
               <div className="price">
                 {sv.rate > 0 ? <>{formatMoney(sv.rate)} ৳{sv.unit && <span className="fs-6 fw-normal muted"> / {sv.unit}</span>}</> : <span className="fs-6">দাম আলোচনা সাপেক্ষে</span>}
                 {sv.compareRate > sv.rate && sv.rate > 0 && <del className="ms-2 fs-6 fw-normal muted">{formatMoney(sv.compareRate)} ৳</del>}

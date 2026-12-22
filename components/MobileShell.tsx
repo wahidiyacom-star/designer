@@ -26,6 +26,7 @@ const FALLBACK: [RegExp, string][] = [
   [/^\/ledger/, 'স্টেটমেন্ট'],
   [/^\/reports/, 'রিপোর্ট'],
   [/^\/orders/, 'অনলাইন অর্ডার'],
+  [/^\/reviews/, 'রিভিউ'],
   [/^\/website/, 'পোর্টফোলিও'],
   [/^\/services\/new/, 'নতুন সেবা'],
   [/^\/services\/\d+/, 'সেবা এডিট'],
@@ -43,7 +44,8 @@ const DEEP: [RegExp, string][] = [
   [/^\/services\/(new|\d+\/edit)/, '/services'],
 ];
 
-export default function MobileShell({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
+export default function MobileShell({ businessName, logo, newOrders = 0, newReviews = 0 }: { businessName: string; logo: string; newOrders?: number; newReviews?: number }) {
+  const alerts = newOrders + newReviews;
   const pathname = usePathname();
   const router = useRouter();
   const [sheet, setSheet] = useState(false);
@@ -117,7 +119,7 @@ export default function MobileShell({ businessName, logo, newOrders = 0 }: { bus
         <button type="button" className={`m-tab ${!inTabs || sheet ? 'active' : ''}`} onClick={() => setSheet(true)}>
           <span className="position-relative d-inline-flex">
             <Icon name="more" size={22} />
-            {newOrders > 0 && <span className="m-badge">{newOrders}</span>}
+            {alerts > 0 && <span className="m-badge">{alerts}</span>}
           </span>
           <span>আরও</span>
         </button>
@@ -146,8 +148,9 @@ export default function MobileShell({ businessName, logo, newOrders = 0 }: { bus
                   ) : (
                     <Link key={l.href} href={l.href} className={`m-tile ${pathname.startsWith(l.href) ? 'active' : ''}`} onClick={() => setSheet(false)}>
                       <span className="ic position-relative">
-                        <Icon name={l.badge === 'orders' ? 'order' : l.href.startsWith('/website') ? 'image' : l.icon} size={22} />
+                        <Icon name={l.badge === 'orders' ? 'order' : l.badge === 'reviews' ? 'star' : l.href.startsWith('/website') ? 'image' : l.icon} size={22} />
                         {l.badge === 'orders' && newOrders > 0 && <span className="m-badge">{newOrders}</span>}
+                        {l.badge === 'reviews' && newReviews > 0 && <span className="m-badge">{newReviews}</span>}
                       </span>
                       <span>{l.label}</span>
                     </Link>
