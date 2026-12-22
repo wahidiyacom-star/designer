@@ -1666,3 +1666,97 @@ a {
     -webkit-touch-callout: none;
   }
 }
+
+/* ভাসমান WhatsApp বাটন (ওয়েবসাইট) */
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45);
+  z-index: 1020;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.wa-float:hover {
+  color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.55);
+}
+
+@media (max-width: 767px) {
+  .wa-float {
+    right: 14px;
+    bottom: calc(var(--m-tab) + var(--safe-b) + 14px);
+    width: 54px;
+    height: 54px;
+  }
+  .m-login-row {
+    display: grid;
+    gap: 8px;
+  }
+  .m-login-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .m-login-card .ic {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .m-login-card b {
+    display: block;
+    font-size: 15.5px;
+  }
+  .m-login-card small {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .m-login-card.dark {
+    background: #f1f5f9;
+  }
+  .m-login-card.dark .ic {
+    background: #0f172a;
+  }
+  .m-list {
+    background: #f8fafc;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .m-list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid #eef1f6;
+    font-size: 15px;
+  }
+  .m-list-item:last-child {
+    border-bottom: 0;
+  }
+  .m-list-item svg {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .m-list-item:active {
+    background: #eef1f6;
+  }
+}

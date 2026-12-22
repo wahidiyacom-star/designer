@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import MobileTabbar from '@/components/site/MobileTabbar';
+import SiteMobileNav from '@/components/site/SiteMobileNav';
+import WhatsAppFloat from '@/components/site/WhatsAppFloat';
 import { missingEnv } from '@/lib/env';
 import { getSettings } from '@/lib/settings';
 import { waNumber } from '@/lib/wa';
@@ -45,14 +46,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <main>{children}</main>
 
-      <MobileTabbar
-        items={[
-          { href: '/', label: 'হোম', icon: 'home' },
-          { href: '/portfolio', label: 'পোর্টফোলিও', icon: 'image' },
-          { href: '/order', label: 'অর্ডার করুন', icon: 'plus', fab: true },
-          wa ? { href: `https://wa.me/${wa}`, label: 'WhatsApp', icon: 'chat', external: true } : { href: '/#services', label: 'সেবা', icon: 'services' },
-          { href: '/login', label: 'লগইন', icon: 'user' },
-        ]}
+      <WhatsAppFloat wa={wa} />
+      <SiteMobileNav
+        info={{ businessName: s.businessName, tagline: s.tagline, address: s.address, phone: s.phone, email: s.email, facebook: s.siteFacebook, wa }}
       />
 
       <footer className="site-footer">
