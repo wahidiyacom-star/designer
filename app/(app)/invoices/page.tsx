@@ -55,7 +55,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           <form className="row g-2" method="get">
             {status && <input type="hidden" name="status" value={status} />}
             <div className="col-md-6">
-              <input name="q" defaultValue={q} className="form-control" placeholder="ইনভয়েস নং, ক্লায়েন্ট, প্রতিষ্ঠান, মোবাইল বা প্রজেক্ট" />
+              <input name="q" defaultValue={q} className="form-control" placeholder="ইনভয়েস নং, ক্লায়েন্ট, প্রতিষ্ঠান, মোবাইল, বইয়ের নাম বা কাজের ধরন" />
             </div>
             <div className="col-6 col-md-2"><input type="date" name="from" defaultValue={from ?? ''} className="form-control" title="শুরুর তারিখ" /></div>
             <div className="col-6 col-md-2"><input type="date" name="to" defaultValue={to ?? ''} className="form-control" title="শেষ তারিখ" /></div>
@@ -75,7 +75,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                 <tr>
                   <th>ইনভয়েস</th>
                   <th>ক্লায়েন্ট</th>
-                  <th>প্রজেক্ট</th>
+                  <th>কাজ</th>
                   <th>তারিখ</th>
                   <th>শেষ তারিখ</th>
                   <th className="num">মোট</th>
@@ -92,7 +92,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                       <Link href={`/ledger?mobile=${r.mobile}`} className="text-decoration-none text-body fw-medium">{r.customerName}</Link>
                       <div className="small-muted">{r.company || r.mobile}</div>
                     </td>
-                    <td>{r.bookName || <span className="muted">—</span>}</td>
+                    <td className="text-truncate" style={{ maxWidth: 260 }} title={r.summary}>{r.summary || <span className="muted">—</span>}</td>
                     <td className="text-nowrap">{formatDate(r.date)}</td>
                     <td className={`text-nowrap ${r.status === 'overdue' ? 'text-danger fw-semibold' : ''}`}>{formatDate(r.dueDate) || '—'}</td>
                     <td className="num">{formatMoney(r.netTotal)}</td>

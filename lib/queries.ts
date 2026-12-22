@@ -4,7 +4,8 @@ import { db, type Row } from './db';
 // ---------------------------------------------------------------------
 // ধরন (Types)
 // ---------------------------------------------------------------------
-export type InvoiceItem = { description: string; unit: string; qty: number; rate: number; amount: number };
+/** description = বইয়ের নাম / বিবরণ, category = কাজের ধরন (যেমন কভার ডিজাইন) */
+export type InvoiceItem = { description: string; category: string; unit: string; qty: number; rate: number; amount: number };
 export type PayStatus = 'paid' | 'partial' | 'unpaid' | 'overdue';
 
 export type InvoiceInput = {
@@ -13,7 +14,6 @@ export type InvoiceInput = {
   mobile: string;
   customerName: string;
   company: string;
-  bookName: string;
   note: string;
   items: InvoiceItem[];
   grossTotal: number;
@@ -32,6 +32,7 @@ export type InvoiceDetail = {
   email: string;
   address: string;
   mobile: string;
+  /** পুরনো ইনভয়েসের প্রজেক্টের নাম (নতুনগুলোতে খালি) */
   bookName: string;
   grossTotal: number;
   discount: number;
@@ -54,7 +55,8 @@ export type InvoiceListRow = {
   customerName: string;
   company: string;
   mobile: string;
-  bookName: string;
+  /** সারিগুলোর সংক্ষেপ (বইয়ের নাম — কাজের ধরন) */
+  summary: string;
   netTotal: number;
   paidAmount: number;
   status: PayStatus;
@@ -238,16 +240,16 @@ export async function createInvoice(i: InvoiceInput): Promise<number> {
         company = case when excluded.company <> '' then excluded.company else customers.company end, updated_at = now()
       returning id
     ), v as (
-      insert into vouchers (customer_id, voucher_date, due_date, book_name, gross_total, discount, net_total, note)
-      select c.id, ${i.date}::date, ${i.dueDate}::date, ${i.bookName}::text, ${i.grossTotal}::numeric,
+      insert into vouchers (customer_id, voucher_date, due_date, gross_total, discount, net_total, note)
+      select c.id, ${i.date}::date, ${i.dueDate}::date, ${i.grossTotal}::numeric,
              ${i.discount}::numeric, ${i.netTotal}::numeric, ${i.note}::text
       from c
       returning id, voucher_no, customer_id, created_at
     ), it as (
-      insert into voucher_items (voucher_id, position, description, unit, qty, rate, amount)
-      select v.id, x.position, x.description, coalesce(x.unit, ''), x.qty, x.rate, x.amount
+      insert into voucher_items (voucher_id, position, description, category, unit, qty, rate, amount)
+      select v.id, x.position, coalesce(x.description, ''), coalesce(x.category, ''), coalesce(x.unit, ''), x.qty, x.rate, x.amount
       from v cross join jsonb_to_recordset(${items}::jsonb)
-        as x(position int, description text, unit text, qty numeric, rate numeric, amount numeric)
+        as x(position int, description text, category text, unit text, qty numeric, rate numeric, amount numeric)
     ), p as (
       insert into payments (customer_id, payment_date, amount, method, note, voucher_id, created_at)
       select v.customer_id, ${i.date}::date, ${i.cashPaid}::numeric, 'নগদ',
@@ -273,7 +275,6 @@ export async function updateInvoice(voucherNo: number, i: InvoiceInput): Promise
         customer_id = (select id from c),
         voucher_date = ${i.date}::date,
         due_date = ${i.dueDate}::date,
-        book_name = ${i.bookName}::text,
         gross_total = ${i.grossTotal}::numeric,
         discount = ${i.discount}::numeric,
         net_total = ${i.netTotal}::numeric,
@@ -284,10 +285,10 @@ export async function updateInvoice(voucherNo: number, i: InvoiceInput): Promise
     ), del as (
       delete from voucher_items where voucher_id in (select id from v)
     ), it as (
-      insert into voucher_items (voucher_id, position, description, unit, qty, rate, amount)
-      select v.id, x.position, x.description, coalesce(x.unit, ''), x.qty, x.rate, x.amount
+      insert into voucher_items (voucher_id, position, description, category, unit, qty, rate, amount)
+      select v.id, x.position, coalesce(x.description, ''), coalesce(x.category, ''), coalesce(x.unit, ''), x.qty, x.rate, x.amount
       from v cross join jsonb_to_recordset(${items}::jsonb)
-        as x(position int, description text, unit text, qty numeric, rate numeric, amount numeric)
+        as x(position int, description text, category text, unit text, qty numeric, rate numeric, amount numeric)
     ), pu as (
       update payments p set amount = ${i.cashPaid}::numeric, payment_date = ${i.date}::date, customer_id = v.customer_id
       from v where p.voucher_id = v.id and ${i.cashPaid}::numeric > 0
@@ -336,7 +337,7 @@ export async function getInvoice(voucherNo: number, today: string): Promise<Invo
   if (!rows.length) return null;
   const r = rows[0];
   const items = (await sql`
-    select description, unit, qty::float8 as qty, rate::float8 as rate, amount::float8 as amount
+    select description, category, unit, qty::float8 as qty, rate::float8 as rate, amount::float8 as amount
     from voucher_items where voucher_id = ${n(r.id)}::bigint order by position`) as Row[];
   const dueDate = r.due_date ? s(r.due_date) : null;
   return {
@@ -359,7 +360,7 @@ export async function getInvoice(voucherNo: number, today: string): Promise<Invo
     cashReceiptNo: r.cash_receipt_no == null ? null : n(r.cash_receipt_no),
     status: statusOf(r.status, dueDate, today),
     paidAmount: n(r.paid_amount),
-    items: items.map((it) => ({ description: s(it.description), unit: s(it.unit), qty: n(it.qty), rate: n(it.rate), amount: n(it.amount) })),
+    items: items.map((it) => ({ description: s(it.description), category: s(it.category), unit: s(it.unit), qty: n(it.qty), rate: n(it.rate), amount: n(it.amount) })),
   };
 }
 
@@ -381,13 +382,19 @@ export async function listInvoices(opts: {
   const st = opts.status ?? null;
   const rows = (await sql`
     select v.voucher_no, to_char(v.voucher_date, 'YYYY-MM-DD') as date, to_char(v.due_date, 'YYYY-MM-DD') as due_date,
-           c.name, c.company, c.mobile, v.book_name,
+           c.name, c.company, c.mobile,
+           case when v.book_name <> '' then v.book_name else coalesce((
+             select string_agg(case when vi.description <> '' and vi.category <> '' then vi.description || ' — ' || vi.category
+                                    else coalesce(nullif(vi.description, ''), vi.category) end, ', ' order by vi.position)
+             from voucher_items vi where vi.voucher_id = v.id), '') end as summary,
            v.net_total::float8 as net_total, s.status, s.paid_amount::float8 as paid_amount
     from vouchers v
     join customers c on c.id = v.customer_id
     join invoice_status s on s.id = v.id
     where (${q} = '' or v.voucher_no::text = ${digits} or c.name ilike ${like} or c.company ilike ${like}
-           or v.book_name ilike ${like} or (${mobileLike}::text is not null and c.mobile like ${mobileLike}::text))
+           or v.book_name ilike ${like}
+           or exists (select 1 from voucher_items vi where vi.voucher_id = v.id and (vi.description ilike ${like} or vi.category ilike ${like}))
+           or (${mobileLike}::text is not null and c.mobile like ${mobileLike}::text))
       and (${opts.from ?? null}::date is null or v.voucher_date >= ${opts.from ?? null}::date)
       and (${opts.to ?? null}::date is null or v.voucher_date <= ${opts.to ?? null}::date)
       and (${st}::text is null
@@ -405,7 +412,7 @@ export async function listInvoices(opts: {
       customerName: s(r.name),
       company: s(r.company),
       mobile: s(r.mobile),
-      bookName: s(r.book_name),
+      summary: s(r.summary),
       netTotal: n(r.net_total),
       paidAmount: n(r.paid_amount),
       status: statusOf(r.status, dueDate, opts.today),
@@ -413,10 +420,14 @@ export async function listInvoices(opts: {
   });
 }
 
-export async function itemSuggestions(): Promise<string[]> {
-  const rows = (await db()`
-    select description from voucher_items group by description order by count(*) desc limit 80`) as Row[];
-  return rows.map((r) => s(r.description));
+/** আগে লেখা বইয়ের নাম ও কাজের ধরন — ফর্মে সাজেশন হিসেবে */
+export async function itemSuggestions(): Promise<{ titles: string[]; categories: string[] }> {
+  const sql = db();
+  const [t, c] = (await sql.transaction([
+    sql`select description as v from voucher_items where description <> '' group by description order by max(id) desc limit 150`,
+    sql`select category as v from voucher_items where category <> '' group by category order by count(*) desc limit 60`,
+  ])) as Row[][];
+  return { titles: t.map((r) => s(r.v)), categories: c.map((r) => s(r.v)) };
 }
 
 // ---------------------------------------------------------------------
@@ -542,7 +553,11 @@ export async function getLedger(customerId: number, from: string | null, to: str
   const [rows, ob] = (await sql.transaction([
     sql`
       with tx as (
-        select v.voucher_date as d, v.created_at as t, 0 as kind, v.voucher_no as ref_no, v.book_name as project,
+        select v.voucher_date as d, v.created_at as t, 0 as kind, v.voucher_no as ref_no,
+          case when v.book_name <> '' then v.book_name else coalesce((
+             select string_agg(case when vi.description <> '' and vi.category <> '' then vi.description || ' — ' || vi.category
+                                    else coalesce(nullif(vi.description, ''), vi.category) end, ', ' order by vi.position)
+             from voucher_items vi where vi.voucher_id = v.id), '') end as project,
           '' as method, v.note as note, v.net_total as debit, 0::numeric as credit, false as linked
         from vouchers v where v.customer_id = ${customerId}::bigint
         union all

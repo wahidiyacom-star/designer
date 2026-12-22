@@ -7,12 +7,15 @@ import { isISODate, round2 } from '@/lib/format';
 import { normalizeMobile } from '@/lib/phone';
 import { createInvoice, deleteInvoice as dbDeleteInvoice, updateInvoice } from '@/lib/queries';
 
-const itemSchema = z.object({
-  description: z.string().trim().min(1, 'প্রতিটি আইটেমের বিবরণ দিন।').max(300, 'বিবরণ খুব বড়।'),
-  unit: z.string().trim().max(30),
-  qty: z.number().positive('পরিমাণ ০-এর বেশি হতে হবে।').max(10_000_000),
-  rate: z.number().min(0, 'দর ঋণাত্মক হতে পারে না।').max(1_000_000_000),
-});
+const itemSchema = z
+  .object({
+    description: z.string().trim().max(300, 'বইয়ের নাম / বিবরণ খুব বড়।'),
+    category: z.string().trim().max(150, 'কাজের ধরন খুব বড়।'),
+    unit: z.string().trim().max(30),
+    qty: z.number().positive('পরিমাণ ০-এর বেশি হতে হবে।').max(10_000_000),
+    rate: z.number().min(0, 'দর ঋণাত্মক হতে পারে না।').max(1_000_000_000),
+  })
+  .refine((it) => it.description !== '' || it.category !== '', 'প্রতিটি সারিতে বইয়ের নাম বা কাজের ধরন দিন।');
 
 const invoiceSchema = z.object({
   voucherNo: z.number().int().positive().nullable(),
@@ -21,7 +24,6 @@ const invoiceSchema = z.object({
   mobile: z.string(),
   customerName: z.string().trim().min(1, 'ক্লায়েন্টের নাম দিন।').max(120),
   company: z.string().trim().max(150),
-  bookName: z.string().trim().max(200),
   note: z.string().trim().max(1000),
   items: z.array(itemSchema).min(1, 'অন্তত একটি সেবা যোগ করুন।').max(200, 'একটি ইনভয়েসে সর্বোচ্চ ২০০ আইটেম।'),
   discount: z.number().min(0, 'ছাড় ঋণাত্মক হতে পারে না।'),
@@ -55,7 +57,6 @@ export async function saveInvoice(payload: InvoicePayload): Promise<ActionResult
     mobile,
     customerName: d.customerName,
     company: d.company,
-    bookName: d.bookName,
     note: d.note,
     items,
     grossTotal,

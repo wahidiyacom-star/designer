@@ -31,10 +31,10 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
     <div className="row g-3">
       <div className="col-lg-4">
         <div className="panel">
-          <div className="panel-head"><h2>{draft.id ? 'সেবা এডিট' : 'নতুন সেবা'}</h2></div>
+          <div className="panel-head"><h2>{draft.id ? 'এডিট' : 'নতুন কাজের ধরন'}</h2></div>
           <div className="panel-body">
-            <label className="form-label">সেবার নাম *</label>
-            <input className="form-control mb-3" value={draft.name} placeholder="যেমন: লোগো ডিজাইন" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <label className="form-label">কাজের ধরন / সেবা *</label>
+            <input className="form-control mb-3" value={draft.name} placeholder="যেমন: কভার ডিজাইন" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <div className="row g-2 mb-3">
               <div className="col-5">
                 <label className="form-label">একক</label>
@@ -70,7 +70,7 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
           ) : (
             <div className="table-responsive">
               <table className="table table-clean">
-                <thead><tr><th>সেবা</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
+                <thead><tr><th>কাজের ধরন</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
                 <tbody>
                   {services.map((s) => (
                     <tr key={s.id} className={s.active ? '' : 'opacity-50'}>

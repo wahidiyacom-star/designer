@@ -45,8 +45,9 @@ export async function deleteService(id: number): Promise<Result> {
 
 const STARTER = [
   { name: 'লোগো ডিজাইন', unit: 'টি' },
-  { name: 'বইয়ের প্রচ্ছদ ডিজাইন', unit: 'টি' },
+  { name: 'কভার ডিজাইন', unit: 'টি' },
   { name: 'ইনার পেজ মেকআপ', unit: 'পেজ' },
+  { name: 'প্লেট সেটিং', unit: 'টি' },
   { name: 'ভিজিটিং কার্ড ডিজাইন', unit: 'টি' },
   { name: 'পোস্টার / লিফলেট ডিজাইন', unit: 'টি' },
   { name: 'ব্যানার / ফেস্টুন ডিজাইন', unit: 'টি' },

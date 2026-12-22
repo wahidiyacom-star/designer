@@ -107,14 +107,14 @@ export default async function DashboardPage() {
               <div className="table-responsive">
                 <table className="table table-clean">
                   <thead>
-                    <tr><th>ইনভয়েস</th><th>ক্লায়েন্ট</th><th>প্রজেক্ট</th><th>তারিখ</th><th className="num">মোট</th><th>অবস্থা</th></tr>
+                    <tr><th>ইনভয়েস</th><th>ক্লায়েন্ট</th><th>কাজ</th><th>তারিখ</th><th className="num">মোট</th><th>অবস্থা</th></tr>
                   </thead>
                   <tbody>
                     {recent.map((v) => (
                       <tr key={v.voucherNo}>
                         <td className="fw-semibold"><Link href={`/print/invoice/${v.voucherNo}`}>{settings.invoicePrefix}{v.voucherNo}</Link></td>
                         <td>{v.customerName}<div className="small-muted">{v.company}</div></td>
-                        <td>{v.bookName || <span className="muted">—</span>}</td>
+                        <td className="text-truncate" style={{ maxWidth: 260 }} title={v.summary}>{v.summary || <span className="muted">—</span>}</td>
                         <td>{formatDate(v.date)}</td>
                         <td className="num">{formatMoney(v.netTotal)} ৳</td>
                         <td><StatusBadge status={v.status} /></td>

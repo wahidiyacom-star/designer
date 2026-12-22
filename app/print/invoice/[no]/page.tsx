@@ -22,6 +22,7 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
   const payable = round2(v.netTotal + (showPrev ? v.prevDue : 0));
   const remaining = round2(payable - v.cashPaid);
   const num = invoiceNo(s, v.voucherNo);
+  const hasCategory = v.items.some((it) => it.category); // পুরনো ইনভয়েসে এই কলাম থাকে না
 
   return (
     <>
@@ -66,7 +67,8 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
             <thead>
               <tr>
                 <th style={{ width: 36 }}>#</th>
-                <th>সেবার বিবরণ</th>
+                <th>{hasCategory ? 'বইয়ের নাম / বিবরণ' : 'বিবরণ'}</th>
+                {hasCategory && <th style={{ width: 170 }}>কাজের ধরন</th>}
                 <th className="num" style={{ width: 90 }}>পরিমাণ</th>
                 <th className="num" style={{ width: 110 }}>দর</th>
                 <th className="num" style={{ width: 120 }}>মোট (৳)</th>
@@ -76,7 +78,8 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
               {v.items.map((it, i) => (
                 <tr key={i}>
                   <td>{i + 1}</td>
-                  <td>{it.description}</td>
+                  <td>{it.description || (hasCategory ? '—' : it.category)}</td>
+                  {hasCategory && <td>{it.category}</td>}
                   <td className="num">{formatQty(it.qty)}{it.unit ? ` ${it.unit}` : ''}</td>
                   <td className="num">{formatMoney(it.rate)}</td>
                   <td className="num">{formatMoney(it.amount)}</td>

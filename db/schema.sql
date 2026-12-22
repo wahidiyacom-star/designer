@@ -43,12 +43,13 @@ create table if not exists voucher_items (
   id           bigserial primary key,
   voucher_id   bigint        not null references vouchers(id) on delete cascade,
   position     integer       not null,
-  description  text          not null,
+  description  text          not null,          -- বইয়ের নাম / বিবরণ
   qty          numeric(14,3) not null check (qty > 0),
   rate         numeric(14,2) not null check (rate >= 0),
   amount       numeric(14,2) not null
 );
 alter table voucher_items add column if not exists unit text not null default '';
+alter table voucher_items add column if not exists category text not null default '';  -- কাজের ধরন
 create index if not exists voucher_items_voucher_idx on voucher_items (voucher_id);
 
 -- ---------- পেমেন্ট / মানি রিসিট ----------

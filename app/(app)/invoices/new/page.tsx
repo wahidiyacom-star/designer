@@ -34,7 +34,6 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
         mobile,
         customerName: client?.name ?? '',
         company: client?.company ?? '',
-        bookName: '',
         note: '',
         items: [],
         discount: 0,

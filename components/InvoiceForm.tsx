@@ -8,7 +8,8 @@ import { deleteInvoice, saveInvoice } from '@/actions/invoices';
 import { addDaysISO, formatMoney, parseNum, round2, takaInWords } from '@/lib/format';
 import { normalizeMobile } from '@/lib/phone';
 
-type Line = { key: number; description: string; unit: string; qty: string; rate: string };
+type Line = { key: number; description: string; category: string; unit: string; qty: string; rate: string };
+type ItemIn = { description: string; category: string; unit: string; qty: number; rate: number };
 export type ServiceOption = { name: string; unit: string; rate: number };
 
 export type InvoiceFormInitial = {
@@ -18,23 +19,23 @@ export type InvoiceFormInitial = {
   mobile: string;
   customerName: string;
   company: string;
-  bookName: string;
   note: string;
-  items: { description: string; unit: string; qty: number; rate: number }[];
+  items: ItemIn[];
   discount: number;
   cashPaid: number;
   prevDue: number | null;
 };
 
 let keySeq = 1;
-const toLine = (it: { description: string; unit: string; qty: number; rate: number }): Line => ({
+const toLine = (it: ItemIn): Line => ({
   key: keySeq++,
   description: it.description,
+  category: it.category,
   unit: it.unit,
   qty: String(it.qty),
   rate: String(it.rate),
 });
-const emptyLine = (): Line => ({ key: keySeq++, description: '', unit: '', qty: '1', rate: '' });
+const emptyLine = (): Line => ({ key: keySeq++, description: '', category: '', unit: '', qty: '1', rate: '' });
 
 export default function InvoiceForm({
   initial,
@@ -46,7 +47,7 @@ export default function InvoiceForm({
 }: {
   initial: InvoiceFormInitial;
   services: ServiceOption[];
-  suggestions: string[];
+  suggestions: { titles: string[]; categories: string[] };
   clients: { mobile: string; label: string }[];
   prefix: string;
   dueDays: number;
@@ -59,7 +60,6 @@ export default function InvoiceForm({
   const [mobile, setMobile] = useState(initial.mobile);
   const [customerName, setCustomerName] = useState(initial.customerName);
   const [company, setCompany] = useState(initial.company);
-  const [bookName, setBookName] = useState(initial.bookName);
   const [note, setNote] = useState(initial.note);
   const [lines, setLines] = useState<Line[]>(initial.items.length ? initial.items.map(toLine) : [emptyLine()]);
   const [discount, setDiscount] = useState(initial.discount ? String(initial.discount) : '');
@@ -74,10 +74,11 @@ export default function InvoiceForm({
   const firstDate = useRef(true);
 
   const serviceMap = useMemo(() => new Map(services.map((s) => [s.name.trim().toLowerCase(), s])), [services]);
-  const allSuggestions = useMemo(() => {
-    const names = new Set(services.map((s) => s.name));
-    return [...services.map((s) => s.name), ...suggestions.filter((x) => !names.has(x))];
-  }, [services, suggestions]);
+  // কাজের ধরন: আগে সেবার তালিকা, তারপর আগে ব্যবহার করা ধরন
+  const categoryOptions = useMemo(() => {
+    const names = new Set(services.map((s) => s.name.trim().toLowerCase()));
+    return [...services.map((s) => s.name), ...suggestions.categories.filter((x) => !names.has(x.trim().toLowerCase()))];
+  }, [services, suggestions.categories]);
 
   // ---------- ক্লায়েন্ট ----------
   async function refreshClient(mob: string, d: string) {
@@ -120,7 +121,7 @@ export default function InvoiceForm({
     () => lines.map((l) => ({ ...l, q: parseNum(l.qty), r: parseNum(l.rate), amount: round2(parseNum(l.qty) * parseNum(l.rate)) })),
     [lines],
   );
-  const filled = calc.filter((l) => l.description.trim() || l.rate.trim());
+  const filled = calc.filter((l) => l.description.trim() || l.category.trim() || l.rate.trim());
   const gross = round2(filled.reduce((s, l) => s + l.amount, 0));
   const disc = parseNum(discount);
   const net = round2(Math.max(gross - disc, 0));
@@ -135,7 +136,7 @@ export default function InvoiceForm({
       ls.map((l) => {
         if (l.key !== key) return l;
         const next = { ...l, [field]: value };
-        if (field === 'description') {
+        if (field === 'category') {
           const sv = serviceMap.get(value.trim().toLowerCase());
           if (sv) {
             if (!l.rate.trim() || l.rate === '0') next.rate = sv.rate ? String(sv.rate) : l.rate;
@@ -163,8 +164,8 @@ export default function InvoiceForm({
     if (!normalizeMobile(mobile)) return setError('ক্লায়েন্টের সঠিক মোবাইল নম্বর দিন।');
     if (!customerName.trim()) return setError('ক্লায়েন্টের নাম দিন।');
     if (!filled.length) return setError('অন্তত একটি সেবা যোগ করুন।');
-    if (filled.some((l) => !l.description.trim() || l.q <= 0 || l.r < 0 || !l.rate.trim()))
-      return setError('প্রতিটি লাইনের বিবরণ, পরিমাণ ও দর ঠিকভাবে দিন।');
+    if (filled.some((l) => (!l.description.trim() && !l.category.trim()) || l.q <= 0 || l.r < 0 || !l.rate.trim()))
+      return setError('প্রতিটি সারিতে বইয়ের নাম বা কাজের ধরন, পরিমাণ ও দর ঠিকভাবে দিন।');
     if (disc < 0 || disc > gross) return setError('ছাড় মোট বিলের চেয়ে বেশি বা ঋণাত্মক হতে পারে না।');
     if (dueDate && dueDate < date) return setError('পরিশোধের শেষ তারিখ ইনভয়েসের তারিখের আগে হতে পারে না।');
 
@@ -176,9 +177,8 @@ export default function InvoiceForm({
         mobile,
         customerName,
         company,
-        bookName,
         note,
-        items: filled.map((l) => ({ description: l.description.trim(), unit: l.unit.trim(), qty: l.q, rate: l.r })),
+        items: filled.map((l) => ({ description: l.description.trim(), category: l.category.trim(), unit: l.unit.trim(), qty: l.q, rate: l.r })),
         discount: disc,
         cashPaid: paid,
       });
@@ -203,7 +203,7 @@ export default function InvoiceForm({
       <div className="page-head">
         <div>
           <h1 className="page-title">{isEdit ? `ইনভয়েস এডিট — ${prefix}${initial.voucherNo}` : 'নতুন ইনভয়েস'}</h1>
-          <p className="page-sub">ক্লায়েন্ট বাছুন, সেবা যোগ করুন, সেভ করলেই প্রিন্টের জন্য প্রস্তুত।</p>
+          <p className="page-sub">ক্লায়েন্ট বাছুন, প্রতিটি বই/কাজ এক সারিতে লিখুন — কাজের ধরন বাছলে দর নিজে বসবে।</p>
         </div>
         {isEdit && (
           <div className="d-flex gap-2">
@@ -248,13 +248,9 @@ export default function InvoiceForm({
                 <label className="form-label">ক্লায়েন্টের নাম *</label>
                 <input className="form-control" value={customerName} onChange={(e) => { edited.current.name = true; setCustomerName(e.target.value); }} />
               </div>
-              <div className="col-md-6">
+              <div className="col-12">
                 <label className="form-label">প্রতিষ্ঠান (ঐচ্ছিক)</label>
                 <input className="form-control" value={company} onChange={(e) => { edited.current.company = true; setCompany(e.target.value); }} />
-              </div>
-              <div className="col-md-6">
-                <label className="form-label">প্রজেক্ট / কাজের নাম</label>
-                <input className="form-control" value={bookName} placeholder="যেমন: বইয়ের প্রচ্ছদ — দ্বিতীয় সংস্করণ" onChange={(e) => setBookName(e.target.value)} />
               </div>
             </div>
           </div>
@@ -285,7 +281,7 @@ export default function InvoiceForm({
         <div className="col-12">
           <div className="panel">
             <div className="panel-head">
-              <h2>সেবা / কাজের বিবরণ</h2>
+              <h2>কাজের বিবরণ</h2>
               <Link href="/services" className="small">সেবার দর ঠিক করুন →</Link>
             </div>
             <div className="table-responsive">
@@ -293,11 +289,12 @@ export default function InvoiceForm({
                 <thead>
                   <tr>
                     <th style={{ width: 36 }}>#</th>
-                    <th>বিবরণ</th>
-                    <th style={{ width: 100 }}>একক</th>
-                    <th style={{ width: 100 }} className="num">পরিমাণ</th>
-                    <th style={{ width: 130 }} className="num">দর (৳)</th>
-                    <th style={{ width: 130 }} className="num">মোট (৳)</th>
+                    <th>বইয়ের নাম / বিবরণ</th>
+                    <th style={{ width: 210 }}>কাজের ধরন</th>
+                    <th style={{ width: 84 }} className="num">পরিমাণ</th>
+                    <th style={{ width: 84 }}>একক</th>
+                    <th style={{ width: 120 }} className="num">দর (৳)</th>
+                    <th style={{ width: 120 }} className="num">মোট (৳)</th>
                     <th style={{ width: 112 }}></th>
                   </tr>
                 </thead>
@@ -306,10 +303,13 @@ export default function InvoiceForm({
                     <tr key={l.key}>
                       <td className="text-center muted">{idx + 1}</td>
                       <td>
-                        <input list="serviceList" className="form-control form-control-sm" placeholder="সেবার নাম লিখুন বা তালিকা থেকে বাছুন" value={l.description} onChange={(e) => update(l.key, 'description', e.target.value)} />
+                        <input list="titleList" className="form-control form-control-sm" placeholder="যেমন: আদর্শ নারী" value={l.description} onChange={(e) => update(l.key, 'description', e.target.value)} />
                       </td>
-                      <td><input className="form-control form-control-sm" placeholder="টি/পেজ" value={l.unit} onChange={(e) => update(l.key, 'unit', e.target.value)} /></td>
+                      <td>
+                        <input list="categoryList" className="form-control form-control-sm" placeholder="যেমন: কভার ডিজাইন" value={l.category} onChange={(e) => update(l.key, 'category', e.target.value)} />
+                      </td>
                       <td><input inputMode="decimal" className="form-control form-control-sm text-end" value={l.qty} onChange={(e) => update(l.key, 'qty', e.target.value)} /></td>
+                      <td><input className="form-control form-control-sm" placeholder="টি" value={l.unit} onChange={(e) => update(l.key, 'unit', e.target.value)} /></td>
                       <td><input inputMode="decimal" className="form-control form-control-sm text-end" value={l.rate} placeholder="0" onChange={(e) => update(l.key, 'rate', e.target.value)} /></td>
                       <td className="num fw-semibold">{formatMoney(l.amount)}</td>
                       <td className="text-end text-nowrap">
@@ -322,10 +322,13 @@ export default function InvoiceForm({
                 </tbody>
               </table>
             </div>
-            <datalist id="serviceList">
-              {allSuggestions.map((s) => {
-                const sv = serviceMap.get(s.trim().toLowerCase());
-                return <option key={s} value={s}>{sv && sv.rate ? `${formatMoney(sv.rate)} ৳${sv.unit ? ' / ' + sv.unit : ''}` : ''}</option>;
+            <datalist id="titleList">
+              {suggestions.titles.map((t) => <option key={t} value={t} />)}
+            </datalist>
+            <datalist id="categoryList">
+              {categoryOptions.map((c) => {
+                const sv = serviceMap.get(c.trim().toLowerCase());
+                return <option key={c} value={c}>{sv && sv.rate ? `${formatMoney(sv.rate)} ৳${sv.unit ? ' / ' + sv.unit : ''}` : ''}</option>;
               })}
             </datalist>
             <div className="p-3 border-top">

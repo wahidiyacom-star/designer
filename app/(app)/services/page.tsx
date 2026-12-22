@@ -10,7 +10,7 @@ export default async function ServicesPage() {
   const services = await listServices(false);
   return (
     <>
-      <PageHead title="সেবা ও দর" sub="এখানে সেবার নির্ধারিত দর রাখুন — ইনভয়েসে সেবার নাম বাছলেই দর ও একক নিজে বসে যাবে (পরে বদলানো যায়)।" />
+      <PageHead title="সেবা ও দর" sub="কাজের ধরন ও নির্ধারিত দর রাখুন — ইনভয়েসে “কাজের ধরন” বাছলেই দর ও একক নিজে বসে যাবে (পরে বদলানো যায়)।" />
       <ServiceManager services={services} />
     </>
   );
