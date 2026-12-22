@@ -97,7 +97,7 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
                           </div>
                           <button className="btn btn-sm btn-light" title="আগে" disabled={pending || idx === 0} onClick={() => run(() => movePortfolioItem(it.id, -1))}>←</button>
                           <button className="btn btn-sm btn-light" title="পরে" disabled={pending || idx === items.length - 1} onClick={() => run(() => movePortfolioItem(it.id, 1))}>→</button>
-                          <button className="btn btn-sm btn-light" onClick={() => { setImgOk(true); setD({ ...it }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>এডিট</button>
+                          <button className="btn btn-sm btn-light" onClick={() => { setD({ ...it }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>এডিট</button>
                           <button className="btn btn-sm btn-light text-danger" disabled={pending}
                             onClick={() => confirm(`"${it.title}" পোর্টফোলিও থেকে মুছবেন?`) && run(() => deletePortfolioItem(it.id))}>✕</button>
                         </div>
