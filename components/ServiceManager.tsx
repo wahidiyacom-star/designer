@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { addStarterServices, deleteService, saveService } from '@/actions/services';
+import { addStarterServices, deleteService, saveService, toggleService } from '@/actions/services';
 import { formatMoney, parseNum } from '@/lib/format';
 
 type Svc = { id: number; name: string; unit: string; rate: number; active: boolean };
@@ -60,7 +60,7 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
 
       <div className="col-lg-8">
         <div className="panel">
-          <div className="panel-head"><h2>সেবার তালিকা</h2><span className="small-muted">{services.length}টি</span></div>
+          <div className="panel-head"><h2>সেবার তালিকা</h2><span className="small-muted">{services.filter((x) => x.active).length}টি চালু · মোট {services.length}টি</span></div>
           {services.length === 0 ? (
             <div className="text-center py-5">
               <p className="muted mb-3">এখনো কোনো সেবা যোগ করা হয়নি।</p>
@@ -70,11 +70,24 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
           ) : (
             <div className="table-responsive">
               <table className="table table-clean">
-                <thead><tr><th>কাজের ধরন</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
+                <thead><tr><th style={{ width: 70 }}>সক্রিয়</th><th>কাজের ধরন</th><th>একক</th><th className="num">দর</th><th></th></tr></thead>
                 <tbody>
                   {services.map((s) => (
-                    <tr key={s.id} className={s.active ? '' : 'opacity-50'}>
-                      <td className="fw-medium">{s.name}{!s.active && <span className="small-muted"> (বন্ধ)</span>}</td>
+                    <tr key={s.id}>
+                      <td>
+                        <div className="form-check form-switch m-0" title={s.active ? 'চালু — ইনভয়েসে সাজেশনে আসবে' : 'বন্ধ — ইনভয়েসে সাজেশনে আসবে না'}>
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            checked={s.active}
+                            disabled={pending}
+                            onChange={(e) => run(() => toggleService(s.id, e.target.checked))}
+                            aria-label={`${s.name} চালু/বন্ধ`}
+                          />
+                        </div>
+                      </td>
+                      <td className={`fw-medium ${s.active ? '' : 'opacity-50'}`}>{s.name}{!s.active && <span className="small-muted"> (বন্ধ)</span>}</td>
                       <td>{s.unit || '—'}</td>
                       <td className={`num ${s.rate === 0 ? 'text-danger' : ''}`}>{s.rate === 0 ? 'দর বসানো হয়নি' : `${formatMoney(s.rate)} ৳`}</td>
                       <td className="text-end text-nowrap">

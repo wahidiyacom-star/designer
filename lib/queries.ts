@@ -457,6 +457,10 @@ export async function upsertService(sv: { id: number | null; name: string; unit:
   return 'ok';
 }
 
+export async function setServiceActive(id: number, active: boolean) {
+  await db()`update services set active = ${active}::boolean where id = ${id}::bigint`;
+}
+
 export async function deleteService(id: number) {
   await db()`delete from services where id = ${id}::bigint`;
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
 import { round2 } from '@/lib/format';
-import { addServices, deleteService as dbDelete, upsertService } from '@/lib/queries';
+import { addServices, deleteService as dbDelete, setServiceActive, upsertService } from '@/lib/queries';
 
 const schema = z.object({
   id: z.number().int().positive().nullable(),
@@ -28,6 +28,20 @@ export async function saveService(payload: z.input<typeof schema>): Promise<Resu
   } catch (e) {
     console.error(e);
     return { ok: false, error: 'সেভ করতে সমস্যা হয়েছে।' };
+  }
+}
+
+/** তালিকা থেকেই চালু/বন্ধ — বন্ধ থাকলে ইনভয়েসের সাজেশনে আসবে না */
+export async function toggleService(id: number, active: boolean): Promise<Result> {
+  await requireAuth();
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: 'সেবা পাওয়া যায়নি।' };
+  try {
+    await setServiceActive(id, active);
+    revalidatePath('/services');
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: 'বদলাতে সমস্যা হয়েছে।' };
   }
 }
 
