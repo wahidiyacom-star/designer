@@ -697,3 +697,65 @@ export async function dashboardStats(today: string, monthStart: string) {
     months: months.map((m) => ({ ym: s(m.ym), billed: n(m.billed), collected: n(m.collected) })),
   };
 }
+
+// ---------------------------------------------------------------------
+// রিপোর্ট
+// ---------------------------------------------------------------------
+
+export type ReportLine = {
+  voucherNo: number;
+  date: string;
+  mobile: string;
+  customerName: string;
+  company: string;
+  description: string;
+  category: string;
+  unit: string;
+  qty: number;
+  rate: number;
+  /** ছাড়ের আগে */
+  gross: number;
+  /** ইনভয়েসের ছাড় আনুপাতিক হারে বাদ দিয়ে */
+  net: number;
+};
+
+/**
+ * রিপোর্টের জন্য ইনভয়েসের প্রতিটি সারি।
+ * category: '' = সব, '__none' = ধরন দেওয়া নেই এমন সারি; mobile: null = সব ক্লায়েন্ট
+ */
+export async function reportLines(f: { from: string | null; to: string | null; category: string; mobile: string | null }): Promise<ReportLine[]> {
+  const rows = (await db()`
+    select v.voucher_no, to_char(v.voucher_date, 'YYYY-MM-DD') as date, c.mobile, c.name, c.company,
+      i.description, i.category, i.unit, i.qty::float8 as qty, i.rate::float8 as rate, i.amount::float8 as gross,
+      round(i.amount * case when v.gross_total > 0 then v.net_total / v.gross_total else 1 end, 2)::float8 as net
+    from vouchers v
+    join customers c on c.id = v.customer_id
+    join voucher_items i on i.voucher_id = v.id
+    where (${f.from}::date is null or v.voucher_date >= ${f.from}::date)
+      and (${f.to}::date is null or v.voucher_date <= ${f.to}::date)
+      and (${f.category} = '' or (${f.category} = '__none' and i.category = '') or lower(i.category) = lower(${f.category}))
+      and (${f.mobile}::text is null or c.mobile = ${f.mobile}::text)
+    order by v.voucher_date, v.voucher_no, i.position
+    limit 20000`) as Row[];
+  return rows.map((r) => ({
+    voucherNo: n(r.voucher_no),
+    date: s(r.date),
+    mobile: s(r.mobile),
+    customerName: s(r.name),
+    company: s(r.company),
+    description: s(r.description),
+    category: s(r.category),
+    unit: s(r.unit),
+    qty: n(r.qty),
+    rate: n(r.rate),
+    gross: n(r.gross),
+    net: n(r.net),
+  }));
+}
+
+/** ফিল্টারের সাজেশন: ব্যবহার হওয়া কাজের ধরন */
+export async function usedCategories(): Promise<string[]> {
+  const rows = (await db()`
+    select category from voucher_items where category <> '' group by category order by count(*) desc limit 200`) as Row[];
+  return rows.map((r) => s(r.category));
+}

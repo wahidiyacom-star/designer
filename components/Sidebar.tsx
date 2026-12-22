@@ -27,6 +27,10 @@ const groups = [
     ],
   },
   {
+    title: 'রিপোর্ট',
+    links: [{ href: '/reports', label: 'কাজের রিপোর্ট', icon: 'report' }],
+  },
+  {
     title: 'সেটআপ',
     links: [
       { href: '/services', label: 'সেবা ও দর', icon: 'services' },
