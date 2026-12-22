@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import { Empty, PageHead, StatusBadge } from '@/components/ui';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, isISODate, todayISO } from '@/lib/format';
 import { listInvoices, type PayStatus } from '@/lib/queries';
 import { getSettings } from '@/lib/settings';
+import { invoiceShortMessage } from '@/lib/whatsapp';
 
 export const metadata = { title: 'ইনভয়েস' };
 
@@ -100,7 +102,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     <td><StatusBadge status={r.status} /></td>
                     <td className="text-end text-nowrap">
                       <Link className="btn btn-sm btn-light" href={`/invoices/${r.voucherNo}/edit`}>এডিট</Link>{' '}
-                      <Link className="btn btn-sm btn-light" href={`/print/invoice/${r.voucherNo}`}>প্রিন্ট</Link>
+                      <Link className="btn btn-sm btn-light" href={`/print/invoice/${r.voucherNo}`}>প্রিন্ট</Link>{' '}
+                      <WhatsAppButton mobile={r.mobile} text={invoiceShortMessage(settings, r)} />
                     </td>
                   </tr>
                 ))}

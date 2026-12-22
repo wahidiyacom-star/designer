@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation';
 import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import { STATUS_LABEL } from '@/components/ui';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, formatQty, round2, takaInWords, todayISO } from '@/lib/format';
 import { getInvoice } from '@/lib/queries';
 import { getSettings, invoiceNo, receiptNo } from '@/lib/settings';
+import { invoiceMessage } from '@/lib/whatsapp';
 
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }) {
   const { no } = await params;
@@ -28,6 +30,7 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
     <>
       <PrintToolbar
         message={sp.saved === '1' ? `ইনভয়েস ${num} সেভ হয়েছে।` : undefined}
+        extra={<WhatsAppButton size="md" mobile={v.mobile} text={invoiceMessage(s, v)} label="WhatsApp-এ পাঠান" />}
         links={[
           { href: '/invoices/new', label: '+ নতুন ইনভয়েস', primary: true },
           { href: `/invoices/${v.voucherNo}/edit`, label: 'এডিট' },

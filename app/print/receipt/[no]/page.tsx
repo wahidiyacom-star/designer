@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation';
 import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, takaInWords } from '@/lib/format';
 import { getPayment } from '@/lib/queries';
 import { getSettings, invoiceNo, receiptNo } from '@/lib/settings';
+import { receiptMessage } from '@/lib/whatsapp';
 
 export const metadata = { title: 'মানি রিসিট' };
 
@@ -19,8 +21,10 @@ export default async function PrintReceiptPage({ params, searchParams }: { param
     <>
       <PrintToolbar
         message={sp.saved === '1' ? `পেমেন্ট সেভ হয়েছে — রিসিট ${num}` : undefined}
+        extra={<WhatsAppButton size="md" mobile={p.mobile} text={receiptMessage(s, p)} label="WhatsApp-এ পাঠান" />}
         links={[
           { href: '/payments/new', label: '+ নতুন পেমেন্ট', primary: true },
+          { href: '/payments', label: 'পেমেন্ট তালিকা' },
           { href: `/ledger?mobile=${p.mobile}`, label: 'স্টেটমেন্ট' },
           ...(p.voucherNo ? [{ href: `/print/invoice/${p.voucherNo}`, label: `ইনভয়েস ${invoiceNo(s, p.voucherNo)}` }] : []),
         ]}

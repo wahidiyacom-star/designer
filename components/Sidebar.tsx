@@ -16,7 +16,7 @@ const groups = [
     links: [
       { href: '/invoices/new', label: 'নতুন ইনভয়েস', icon: 'plus' },
       { href: '/invoices', label: 'ইনভয়েস', icon: 'invoice' },
-      { href: '/payments/new', label: 'পেমেন্ট গ্রহণ', icon: 'payment' },
+      { href: '/payments', label: 'পেমেন্ট গ্রহণ', icon: 'payment' },
     ],
   },
   {

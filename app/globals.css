@@ -719,3 +719,61 @@ a {
     margin-top: 14px;
   }
 }
+
+/* WhatsApp বাটন */
+.btn-wa {
+  color: #16a34a;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+.btn-wa:hover {
+  color: #fff;
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+/* পেজের উপরের ট্যাব (তালিকা / + যোগ করুন) */
+.page-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.page-tabs .tab {
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14.5px;
+}
+.page-tabs .tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.page-tabs .btn {
+  margin-bottom: 6px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips a {
+  font-size: 13px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  border: 1px solid #d5dbe5;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.chips a.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stat-edge {
+  border-left: 3px solid var(--edge, #64748b) !important;
+}

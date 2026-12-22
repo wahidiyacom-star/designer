@@ -72,62 +72,60 @@ export default function ReceiptForm({ today, initialMobile, clients }: { today: 
   }
 
   return (
-    <div className="panel">
-      <div className="panel-head"><h2>পেমেন্টের তথ্য</h2>
-        {status === 'new' && <span className="badge-status st-unpaid">নতুন ক্লায়েন্ট</span>}
-      </div>
+    <div className="panel" style={{ borderTop: '3px solid #16a34a' }}>
       <div className="panel-body">
         <div className="row g-3">
           <div className="col-md-4">
-            <label className="form-label">মোবাইল নম্বর *</label>
+            <label className="form-label">তারিখ</label>
+            <input type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label">টাকার পরিমাণ (৳) *</label>
+            <input inputMode="decimal" className="form-control fw-bold text-end" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label">মাধ্যম</label>
+            <select className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
+              {METHODS.map((m) => <option key={m}>{m}</option>)}
+            </select>
+          </div>
+          {amt > 0 && <div className="col-12 small-muted" style={{ marginTop: 4 }}>{takaInWords(amt)}</div>}
+
+          <div className="col-md-6">
+            <label className="form-label">ক্লায়েন্ট (মোবাইল) *</label>
             <div className="input-group">
-              <input type="tel" list="payClientList" className={`form-control ${status === 'error' ? 'is-invalid' : ''}`} placeholder="01XXXXXXXXX বা নাম লিখে খুঁজুন"
+              <input type="tel" list="payClientList" className={`form-control ${status === 'error' ? 'is-invalid' : ''}`} placeholder="নাম বা মোবাইল লিখে খুঁজুন…"
                 value={mobile} onChange={(e) => setMobile(e.target.value)} onBlur={() => refresh(mobile)} />
               {status === 'loading' && <span className="input-group-text bg-white"><span className="spinner-border spinner-border-sm" /></span>}
             </div>
             <datalist id="payClientList">{clients.map((c) => <option key={c.mobile} value={c.mobile}>{c.label}</option>)}</datalist>
           </div>
-          <div className="col-md-5">
-            <label className="form-label">ক্লায়েন্টের নাম</label>
+          <div className="col-md-6">
+            <label className="form-label">ক্লায়েন্টের নাম {status === 'new' && <span className="badge-status st-unpaid ms-1">নতুন</span>}</label>
             <input className="form-control" value={name} onChange={(e) => { nameEdited.current = true; setName(e.target.value); }} />
             {company && <div className="small-muted mt-1">{company}</div>}
           </div>
-          <div className="col-md-3">
-            <label className="form-label">তারিখ</label>
-            <input type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-        </div>
 
-        {balance != null && (
-          <div className={`rounded-3 p-3 my-3 d-flex flex-wrap justify-content-between gap-2 ${balance > 0 ? 'bg-danger-subtle' : 'bg-success-subtle'}`}>
-            <span>বর্তমান মোট {balance < 0 ? 'অগ্রিম' : 'অনাদায়ী'}: <b className="fs-5">{formatMoney(Math.abs(balance))} ৳</b></span>
-            {amt > 0 && after != null && <span>পেমেন্টের পর {after < 0 ? 'অগ্রিম' : 'বাকি'}: <b>{formatMoney(Math.abs(after))} ৳</b></span>}
-          </div>
-        )}
+          {balance != null && (
+            <div className="col-12">
+              <div className={`rounded-3 px-3 py-2 d-flex flex-wrap justify-content-between gap-2 ${balance > 0 ? 'bg-danger-subtle' : 'bg-success-subtle'}`}>
+                <span>বর্তমান {balance < 0 ? 'অগ্রিম' : 'অনাদায়ী'}: <b>{formatMoney(Math.abs(balance))} ৳</b></span>
+                {amt > 0 && after != null && <span>পেমেন্টের পর {after < 0 ? 'অগ্রিম' : 'বাকি'}: <b>{formatMoney(Math.abs(after))} ৳</b></span>}
+              </div>
+            </div>
+          )}
 
-        <div className="row g-3 mt-1">
-          <div className="col-md-4">
-            <label className="form-label">টাকার পরিমাণ (৳) *</label>
-            <input inputMode="decimal" className="form-control form-control-lg fw-bold" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
-            {amt > 0 && <div className="small-muted mt-1">{takaInWords(amt)}</div>}
-          </div>
-          <div className="col-md-3">
-            <label className="form-label">মাধ্যম</label>
-            <select className="form-select form-select-lg" value={method} onChange={(e) => setMethod(e.target.value)}>
-              {METHODS.map((m) => <option key={m}>{m}</option>)}
-            </select>
-          </div>
-          <div className="col-md-5">
-            <label className="form-label">রেফারেন্স / মন্তব্য</label>
-            <input className="form-control form-control-lg" placeholder="ট্রানজেকশন আইডি, চেক নং ইত্যাদি" value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="col-12">
+            <label className="form-label">নোট / রেফারেন্স</label>
+            <textarea className="form-control" rows={2} placeholder="যেমন: বিকাশ TrxID, চেক নং, কোন কাজের জন্য" value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
         </div>
 
         {error && <div className="alert alert-danger mt-3 mb-0">{error}</div>}
 
-        <div className="d-flex justify-content-end mt-4">
+        <div className="d-flex justify-content-end mt-3">
           <button className="btn btn-primary btn-lg px-5" onClick={submit} disabled={pending}>
-            {pending ? <><span className="spinner-border spinner-border-sm me-2" />সেভ হচ্ছে…</> : 'পেমেন্ট সেভ ও রিসিট'}
+            {pending ? <><span className="spinner-border spinner-border-sm me-2" />সেভ হচ্ছে…</> : 'সেভ করুন'}
           </button>
         </div>
       </div>

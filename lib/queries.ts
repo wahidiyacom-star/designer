@@ -534,6 +534,61 @@ export async function listRecentPayments(limit = 15) {
   }));
 }
 
+export type PaymentListRow = {
+  receiptNo: number;
+  date: string;
+  time: string;
+  amount: number;
+  method: string;
+  note: string;
+  customerName: string;
+  company: string;
+  mobile: string;
+  voucherNo: number | null;
+  balanceAfter: number;
+};
+
+/** পেমেন্ট তালিকা — নাম, মোবাইল, নোট, রিসিট নং বা টাকার পরিমাণ দিয়ে খোঁজা */
+export async function listPayments(opts: { q?: string; from?: string | null; to?: string | null; limit?: number }): Promise<PaymentListRow[]> {
+  const q = (opts.q ?? '').trim();
+  const like = '%' + likeEscape(q) + '%';
+  let digits = q.replace(/[^0-9]/g, '');
+  if (digits.startsWith('880')) digits = digits.slice(2);
+  const rows = (await db()`
+    select p.receipt_no, to_char(p.payment_date, 'YYYY-MM-DD') as date,
+      to_char(p.created_at at time zone 'Asia/Dhaka', 'HH12:MI AM') as time,
+      p.amount::float8 as amount, p.method, p.note, c.name, c.company, c.mobile, v.voucher_no,
+      (coalesce((select sum(v2.net_total) from vouchers v2
+                 where v2.customer_id = p.customer_id
+                   and (v2.voucher_date, v2.created_at) <= (p.payment_date, p.created_at)), 0)
+       - coalesce((select sum(p2.amount) from payments p2
+                 where p2.customer_id = p.customer_id
+                   and (p2.payment_date, p2.created_at) <= (p.payment_date, p.created_at)), 0))::float8 as balance_after
+    from payments p
+    join customers c on c.id = p.customer_id
+    left join vouchers v on v.id = p.voucher_id
+    where (${q} = '' or c.name ilike ${like} or c.company ilike ${like} or p.note ilike ${like} or p.method ilike ${like}
+           or (${digits} <> '' and (c.mobile like ${'%' + digits + '%'} or p.receipt_no::text = ${digits}
+                                    or trunc(p.amount)::text = ${digits})))
+      and (${opts.from ?? null}::date is null or p.payment_date >= ${opts.from ?? null}::date)
+      and (${opts.to ?? null}::date is null or p.payment_date <= ${opts.to ?? null}::date)
+    order by p.payment_date desc, p.created_at desc
+    limit ${opts.limit ?? 500}`) as Row[];
+  return rows.map((r) => ({
+    receiptNo: n(r.receipt_no),
+    date: s(r.date),
+    time: s(r.time),
+    amount: n(r.amount),
+    method: s(r.method),
+    note: s(r.note),
+    customerName: s(r.name),
+    company: s(r.company),
+    mobile: s(r.mobile),
+    voucherNo: r.voucher_no == null ? null : n(r.voucher_no),
+    balanceAfter: n(r.balance_after),
+  }));
+}
+
 /** শুধু আলাদা জমা মোছা যায়; ইনভয়েসের সাথে নেওয়া জমা ইনভয়েস এডিট করে বদলাতে হয় */
 export async function deletePayment(receiptNo: number): Promise<'deleted' | 'linked' | 'missing'> {
   const rows = (await db()`
