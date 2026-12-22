@@ -2985,3 +2985,27 @@ tr.svc-off td.num {
 .mk-card-front {
   transition: transform 0.35s ease;
 }
+
+/* কার্ড: ছবির অংশ বড়, লেখার অংশ আঁটসাঁট */
+.pkg-card .thumb,
+.svc-side .pkg-card .thumb {
+  aspect-ratio: 1 / 1;
+}
+.pkg-card .body {
+  padding: 12px 14px 14px;
+  gap: 4px;
+}
+.pkg-card .body .fs-5 {
+  font-size: 1.08rem !important;
+  line-height: 1.35;
+}
+.pkg-card .price {
+  font-size: 19px;
+}
+.pkg-card .desc.clamp {
+  font-size: 13.5px;
+  -webkit-line-clamp: 1;
+}
+.pkg-actions {
+  padding-top: 8px;
+}
