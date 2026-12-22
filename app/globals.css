@@ -3423,3 +3423,54 @@ button.pf-card {
     padding: 36px 0;
   }
 }
+
+/* মোবাইলে সেবার কার্ড ছোট — একসাথে দেড়টা দেখা যায়, পুরো কার্ড এক পর্দায় */
+@media (max-width: 560px) {
+  .pkg-track {
+    gap: 12px;
+  }
+  .pkg-track .pkg-card {
+    flex-basis: 60%;
+  }
+  .pkg-card .body {
+    padding: 10px 11px 12px;
+    gap: 3px;
+  }
+  .pkg-card .body .fs-5 {
+    font-size: 15px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pkg-card .price {
+    font-size: 16px;
+  }
+  .pkg-card .price .fs-6 {
+    font-size: 13px !important;
+  }
+  .pkg-card .desc.clamp {
+    font-size: 12.5px;
+  }
+  .pkg-rating {
+    font-size: 12px;
+  }
+  .pkg-actions {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .pkg-actions .btn {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  .pkg-actions .btn-outline-primary {
+    order: 2;
+  }
+  .pkg-nav {
+    width: 34px;
+    height: 34px;
+    top: calc(30% - 17px);
+  }
+}
