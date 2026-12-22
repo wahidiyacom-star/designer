@@ -3,17 +3,6 @@ import { formatDate, formatMoney, formatQty } from './format';
 
 type Biz = { businessName: string; invoicePrefix: string; receiptPrefix: string; paymentInfo: string; footerNote: string; showPrevDue: boolean };
 
-/** 01XXXXXXXXX → 8801XXXXXXXXX (WhatsApp আন্তর্জাতিক নম্বর চায়) */
-export function waNumber(mobile: string): string {
-  const d = mobile.replace(/\D/g, '');
-  if (/^01\d{9}$/.test(d)) return '88' + d;
-  return d;
-}
-
-export function waLink(mobile: string, text: string): string {
-  return `https://wa.me/${waNumber(mobile)}?text=${encodeURIComponent(text)}`;
-}
-
 const tk = (n: number) => `${formatMoney(n)} ৳`;
 const balLine = (b: number) => (b > 0 ? `এখন বাকি: ${tk(b)}` : b < 0 ? `অগ্রিম জমা আছে: ${tk(-b)}` : 'কোনো বাকি নেই ✅');
 

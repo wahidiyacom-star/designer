@@ -123,7 +123,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     <td className="num fw-semibold">{formatMoney(r.amount)}</td>
                     <td className="text-center text-nowrap no-print">
                       <Link className="btn btn-sm btn-light" href={`/print/receipt/${r.receiptNo}`} title="রিসিট দেখুন / প্রিন্ট">🖨</Link>{' '}
-                      <WhatsAppButton mobile={r.mobile} text={receiptMessage(s, r)} imageHref={`/print/receipt/${r.receiptNo}`} />{' '}
+                      <WhatsAppButton variant="icon" phones={[{ label: 'ক্লায়েন্ট', phone: r.mobile }]} text={receiptMessage(s, r)} images={[{ label: 'মানি রিসিট', url: `/print/receipt/${r.receiptNo}` }]} fileName={`${s.receiptPrefix}${r.receiptNo}`} />{' '}
                       {!r.voucherNo && <DeletePaymentButton receiptNo={r.receiptNo} amount={formatMoney(r.amount)} />}
                     </td>
                   </tr>

@@ -1,6 +1,7 @@
 import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import RegisterCapture from '@/components/RegisterCapture';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, isISODate, todayISO } from '@/lib/format';
 import { normalizeMobile } from '@/lib/phone';
@@ -12,7 +13,7 @@ export const metadata = { title: 'ক্লায়েন্ট স্টেট
 
 const bal = (b: number) => (b < 0 ? `অগ্রিম ${formatMoney(-b)}` : formatMoney(b));
 
-export default async function PrintStatementPage({ searchParams }: { searchParams: Promise<{ mobile?: string; from?: string; to?: string; share?: string }> }) {
+export default async function PrintStatementPage({ searchParams }: { searchParams: Promise<{ mobile?: string; from?: string; to?: string }> }) {
   await requireAuth();
   const sp = await searchParams;
   const mobile = normalizeMobile(sp.mobile ?? '');
@@ -35,17 +36,17 @@ export default async function PrintStatementPage({ searchParams }: { searchParam
         closeHref={`/ledger?${backQs}`}
         extra={
           <WhatsAppButton
-            size="md"
-            mobile={c.mobile}
-            label="WhatsApp-এ পাঠান"
-            imageHere
+            variant="solid"
+            buttonLabel="WhatsApp-এ পাঠান"
+            phones={[{ label: 'ক্লায়েন্ট', phone: c.mobile }]}
+            images={[{ label: 'স্টেটমেন্ট', selector: '#print-doc' }]}
             fileName={`statement-${c.mobile}`}
-            autoOpen={sp.share === '1'}
             text={statementMessage(s, c, { from, to, start, end, opening, rows, totalDebit, totalCredit, closing })}
           />
         }
       />
-      <div className="doc">
+      <RegisterCapture />
+      <div className="doc" id="print-doc">
         <div className="doc-band" />
         <div className="doc-inner">
           <DocHeader s={s} title="স্টেটমেন্ট" number={start ? `${formatDate(start)} — ${formatDate(end)}` : undefined} />

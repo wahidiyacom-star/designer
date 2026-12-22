@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import RegisterCapture from '@/components/RegisterCapture';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, takaInWords } from '@/lib/format';
 import { getPayment } from '@/lib/queries';
@@ -10,7 +11,7 @@ import { receiptMessage } from '@/lib/whatsapp';
 
 export const metadata = { title: 'মানি রিসিট' };
 
-export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string; share?: string }> }) {
+export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string }> }) {
   await requireAuth();
   const [{ no }, sp] = await Promise.all([params, searchParams]);
   const [p, s] = await Promise.all([getPayment(Number(no)), getSettings()]);
@@ -21,12 +22,13 @@ export default async function PrintReceiptPage({ params, searchParams }: { param
     <>
       <PrintToolbar
         message={sp.saved === '1' ? `পেমেন্ট সেভ হয়েছে — রিসিট ${num}` : undefined}
-        extra={<WhatsAppButton size="md" mobile={p.mobile} text={receiptMessage(s, p)} label="WhatsApp-এ পাঠান" imageHere fileName={num} autoOpen={sp.share === '1'} />}
+        extra={<WhatsAppButton variant="solid" buttonLabel="WhatsApp-এ পাঠান" phones={[{ label: 'ক্লায়েন্ট', phone: p.mobile }]} text={receiptMessage(s, p)} images={[{ label: 'মানি রিসিট', selector: '#print-doc' }]} fileName={num} />}
         closeHref="/payments"
         afterSave={sp.saved === '1'}
       />
 
-      <div className="doc">
+      <RegisterCapture />
+      <div className="doc" id="print-doc">
         <div className="doc-band" />
         <div className="doc-inner">
           <DocHeader s={s} title="মানি রিসিট" number={`# ${num}`} />

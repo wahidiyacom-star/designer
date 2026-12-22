@@ -104,7 +104,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     <td className="text-end text-nowrap">
                       <Link className="btn btn-sm btn-light" href={`/invoices/${r.voucherNo}/edit`}>এডিট</Link>{' '}
                       <Link className="btn btn-sm btn-light" href={`/print/invoice/${r.voucherNo}`}>প্রিন্ট</Link>{' '}
-                      <WhatsAppButton mobile={r.mobile} text={invoiceShortMessage(settings, r)} imageHref={`/print/invoice/${r.voucherNo}`} />
+                      <WhatsAppButton variant="icon" phones={[{ label: 'ক্লায়েন্ট', phone: r.mobile }]} text={invoiceShortMessage(settings, r)} images={[{ label: 'ইনভয়েস', url: `/print/invoice/${r.voucherNo}` }]} fileName={`${settings.invoicePrefix}${r.voucherNo}`} />
                     </td>
                   </tr>
                 ))}
