@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DateInput from '@/components/DateInput';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { Empty, PageHead, StatusBadge } from '@/components/ui';
 import { requireAuth } from '@/lib/auth';
@@ -59,8 +60,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
             <div className="col-md-6">
               <input name="q" defaultValue={q} className="form-control" placeholder="ইনভয়েস নং, ক্লায়েন্ট, প্রতিষ্ঠান, মোবাইল, বইয়ের নাম বা কাজের ধরন" />
             </div>
-            <div className="col-6 col-md-2"><input type="date" name="from" defaultValue={from ?? ''} className="form-control" title="শুরুর তারিখ" /></div>
-            <div className="col-6 col-md-2"><input type="date" name="to" defaultValue={to ?? ''} className="form-control" title="শেষ তারিখ" /></div>
+            <div className="col-6 col-md-2"><DateInput key={`f${from}`} name="from" defaultValue={from ?? ''} title="শুরুর তারিখ" /></div>
+            <div className="col-6 col-md-2"><DateInput key={`t${to}`} name="to" defaultValue={to ?? ''} title="শেষ তারিখ" /></div>
             <div className="col-md-2 d-flex gap-2">
               <button className="btn btn-primary flex-fill">খুঁজুন</button>
               {(q || from || to) && <Link href={`/invoices${status ? `?status=${status}` : ''}`} className="btn btn-light">✕</Link>}

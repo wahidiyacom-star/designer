@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DateInput from '@/components/DateInput';
 import DeletePaymentButton from '@/components/DeletePaymentButton';
 import { Empty, PageHead } from '@/components/ui';
 import { requireAuth } from '@/lib/auth';
@@ -35,8 +36,8 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
       <div className="panel mb-3">
         <form className="panel-body row g-2" method="get">
           <div className="col-md-4"><input name="mobile" defaultValue={raw} className="form-control" placeholder="ক্লায়েন্টের মোবাইল নম্বর" required /></div>
-          <div className="col-6 col-md-3"><input type="date" name="from" defaultValue={from ?? ''} className="form-control" title="শুরুর তারিখ (ঐচ্ছিক)" /></div>
-          <div className="col-6 col-md-3"><input type="date" name="to" defaultValue={to ?? ''} className="form-control" title="শেষ তারিখ (ঐচ্ছিক)" /></div>
+          <div className="col-6 col-md-3"><DateInput key={`f${from}`} name="from" defaultValue={from ?? ''} title="শুরুর তারিখ (ঐচ্ছিক)" /></div>
+          <div className="col-6 col-md-3"><DateInput key={`t${to}`} name="to" defaultValue={to ?? ''} title="শেষ তারিখ (ঐচ্ছিক)" /></div>
           <div className="col-md-2"><button className="btn btn-primary w-100">দেখুন</button></div>
         </form>
       </div>

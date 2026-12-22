@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DateInput from '@/components/DateInput';
 import DeletePaymentButton from '@/components/DeletePaymentButton';
 import PaymentTabs from '@/components/PaymentTabs';
 import PrintButton from '@/components/PrintButton';
@@ -57,11 +58,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           </div>
           <div className="col-6 col-lg-3">
             <label className="form-label">শুরু</label>
-            <input type="date" name="from" defaultValue={from ?? ''} className="form-control" />
+            <DateInput key={`f${from}`} name="from" defaultValue={from ?? ''} />
           </div>
           <div className="col-6 col-lg-3">
             <label className="form-label">শেষ</label>
-            <input type="date" name="to" defaultValue={to ?? ''} className="form-control" />
+            <DateInput key={`t${to}`} name="to" defaultValue={to ?? ''} />
           </div>
           <div className="col-lg-1"><button className="btn btn-primary w-100">দেখুন</button></div>
         </div>

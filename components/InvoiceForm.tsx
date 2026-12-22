@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import DateInput from '@/components/DateInput';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { lookupCustomer } from '@/actions/customers';
@@ -262,11 +263,11 @@ export default function InvoiceForm({
             <div className="panel-body row g-3">
               <div className="col-6">
                 <label className="form-label">ইনভয়েসের তারিখ</label>
-                <input type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
+                <DateInput value={date} onChange={setDate} />
               </div>
               <div className="col-6">
                 <label className="form-label">পরিশোধের শেষ তারিখ</label>
-                <input type="date" className="form-control" value={dueDate} min={date} onChange={(e) => { edited.current.due = true; setDueDate(e.target.value); }} />
+                <DateInput value={dueDate} onChange={(v) => { edited.current.due = true; setDueDate(v); }} />
               </div>
               <div className="col-12">
                 <label className="form-label">ইনভয়েসে নোট (ঐচ্ছিক)</label>

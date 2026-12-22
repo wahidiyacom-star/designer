@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import DateInput from '@/components/DateInput';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { lookupCustomer } from '@/actions/customers';
 import { savePayment } from '@/actions/payments';
@@ -77,7 +78,7 @@ export default function ReceiptForm({ today, initialMobile, clients }: { today: 
         <div className="row g-3">
           <div className="col-md-4">
             <label className="form-label">তারিখ</label>
-            <input type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateInput value={date} onChange={setDate} />
           </div>
           <div className="col-md-4">
             <label className="form-label">টাকার পরিমাণ (৳) *</label>
