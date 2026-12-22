@@ -33,6 +33,46 @@ export async function publicService(id: number): Promise<PublicService | null> {
   return rows[0] ? toPublic(rows[0]) : null;
 }
 
+/** ওয়েবসাইটের সার্চ: প্রতিটি শব্দ নাম/বিবরণ/কীওয়ার্ডের কোথাও থাকতে হবে */
+export function searchWords(q: string): string[] {
+  return q
+    .toLowerCase()
+    .replace(/[%_\\]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+}
+
+export async function searchServices(q: string, limit = 24): Promise<PublicService[]> {
+  const words = searchWords(q);
+  if (!words.length) return [];
+  const rows = (await db()`
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
+    from services
+    where public and active and not exists (
+      select 1 from unnest(${words}::text[]) w
+      where lower(name || ' ' || description || ' ' || tags || ' ' || details || ' ' || specs) not like '%' || w || '%'
+    )
+    order by (case when lower(name) like '%' || ${words[0]} || '%' then 0 else 1 end), views desc, sort, name
+    limit ${limit}`) as Row[];
+  return rows.map(toPublic);
+}
+
+export async function searchPortfolio(q: string, limit = 24): Promise<PortfolioItem[]> {
+  const words = searchWords(q);
+  if (!words.length) return [];
+  const rows = (await db()`
+    select * from portfolio_items
+    where published and not exists (
+      select 1 from unnest(${words}::text[]) w
+      where lower(title || ' ' || category || ' ' || client_name || ' ' || description) not like '%' || w || '%'
+    )
+    order by (case when lower(title) like '%' || ${words[0]} || '%' then 0 else 1 end), sort, id desc
+    limit ${limit}`) as Row[];
+  return rows.map(mapPortfolio);
+}
+
 /** প্যাকেজ পেজ দেখা হলে গণনা বাড়ায় (ব্যর্থ হলেও পেজ চলবে) */
 export async function bumpServiceView(id: number) {
   await db()`update services set views = views + 1 where id = ${id}`;

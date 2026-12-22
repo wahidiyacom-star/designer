@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import SearchBox from '@/components/site/SearchBox';
 import { redirect } from 'next/navigation';
 import SiteMobileNav from '@/components/site/SiteMobileNav';
 import WhatsAppFloat from '@/components/site/WhatsAppFloat';
@@ -32,6 +34,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {s.logo ? <img src={s.logo} alt={s.businessName} /> : <span className="brand-mark" style={{ background: s.accent }}>{s.businessName.charAt(0)}</span>}
             <span>{s.businessName}</span>
           </Link>
+          <Suspense fallback={<div className="site-search d-none d-md-block" />}>
+            <SearchBox className="d-none d-md-block" />
+          </Suspense>
+          <Link href="/login" className="site-user d-md-none" aria-label="লগইন / আমার হিসাব">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+          </Link>
           <nav className="site-nav gap-2">
             <Link href="/#services" className="link">সেবা ও প্যাকেজ</Link>
             <Link href="/portfolio" className="link">পোর্টফোলিও</Link>
@@ -41,6 +49,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/order" className="btn btn-primary">অর্ডার করুন</Link>
             <Link href="/login" className="btn btn-light border">লগইন</Link>
           </nav>
+        </div>
+        <div className="site-wrap site-search-row d-md-none">
+          <Suspense fallback={<div className="site-search" />}>
+            <SearchBox />
+          </Suspense>
         </div>
       </header>
 
