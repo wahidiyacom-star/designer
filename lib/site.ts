@@ -7,22 +7,29 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 // ---------------------------------------------------------------------
 // প্যাকেজ (সেবা যেগুলো ওয়েবসাইটে দেখানো হবে)
 // ---------------------------------------------------------------------
-export type PublicService = { id: number; name: string; unit: string; rate: number; description: string; imageUrl: string };
+export type PublicService = {
+  id: number; name: string; unit: string; rate: number; description: string; imageUrl: string;
+  compareRate: number; delivery: string; details: string; gallery: string[];
+};
+const toPublic = (r: Row): PublicService => ({
+  id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url),
+  compareRate: n(r.compare_rate), delivery: s(r.delivery), details: s(r.details),
+  gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
+});
 
 export async function publicServices(): Promise<PublicService[]> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery
     from services where public and active order by sort, name`) as Row[];
-  return rows.map((r) => ({ id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url) }));
+  return rows.map(toPublic);
 }
 
 /** ওয়েবসাইটের একটি প্যাকেজ (বিস্তারিত পেজের জন্য) */
 export async function publicService(id: number): Promise<PublicService | null> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery
     from services where id = ${id} and public and active`) as Row[];
-  const r = rows[0];
-  return r ? { id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url) } : null;
+  return rows[0] ? toPublic(rows[0]) : null;
 }
 
 // ---------------------------------------------------------------------

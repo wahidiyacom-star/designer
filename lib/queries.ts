@@ -111,7 +111,10 @@ export type ClientBalance = {
   lastActivity: string | null;
 };
 
-export type Service = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string };
+export type Service = {
+  id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string;
+  compareRate: number; delivery: string; details: string; gallery: string[];
+};
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -439,9 +442,15 @@ export async function itemSuggestions(): Promise<{ titles: string[]; categories:
 // ---------------------------------------------------------------------
 
 export async function listServices(onlyActive = false): Promise<Service[]> {
-  const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, active, public, description, image_url from services
-    where (${onlyActive} = false or active) order by sort, name`) as Row[];
+  const sql = db();
+  // নতুন কলামগুলো (schema.sql) না থাকলেও যেন ইনভয়েস পেজ বন্ধ না হয়
+  const rows = (await sql`
+    select id, name, unit, rate::float8 as rate, active, public, description, image_url,
+           compare_rate::float8 as compare_rate, delivery, details, gallery
+    from services where (${onlyActive} = false or active) order by sort, name`.catch(
+    () => sql`select id, name, unit, rate::float8 as rate, active, public, description, image_url
+              from services where (${onlyActive} = false or active) order by sort, name`,
+  )) as Row[];
   return rows.map((r) => ({
     id: n(r.id),
     name: s(r.name),
@@ -451,20 +460,31 @@ export async function listServices(onlyActive = false): Promise<Service[]> {
     isPublic: Boolean(r.public),
     description: s(r.description),
     imageUrl: s(r.image_url),
+    compareRate: n(r.compare_rate),
+    delivery: s(r.delivery),
+    details: s(r.details),
+    gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
   }));
 }
 
-export async function upsertService(sv: { id: number | null; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string }): Promise<'ok' | 'duplicate'> {
+export async function upsertService(sv: {
+  id: number | null; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string;
+  compareRate: number; delivery: string; details: string; gallery: string[];
+}): Promise<'ok' | 'duplicate'> {
+  const gallery = JSON.stringify(sv.gallery);
   const sql = db();
   const dup = (await sql`select id from services where lower(name) = lower(${sv.name}) and id is distinct from ${sv.id}::bigint`) as Row[];
   if (dup.length) return 'duplicate';
   if (sv.id) {
     await sql`update services set name = ${sv.name}, unit = ${sv.unit}, rate = ${sv.rate}::numeric, active = ${sv.active}::boolean,
-      public = ${sv.isPublic}::boolean, description = ${sv.description}, image_url = ${sv.imageUrl} where id = ${sv.id}::bigint`;
+      public = ${sv.isPublic}::boolean, description = ${sv.description}, image_url = ${sv.imageUrl},
+      compare_rate = ${sv.compareRate}::numeric, delivery = ${sv.delivery}, details = ${sv.details}, gallery = ${gallery}::jsonb
+      where id = ${sv.id}::bigint`;
   } else {
     await sql`
-      insert into services (name, unit, rate, active, public, description, image_url, sort)
+      insert into services (name, unit, rate, active, public, description, image_url, compare_rate, delivery, details, gallery, sort)
       values (${sv.name}, ${sv.unit}, ${sv.rate}::numeric, ${sv.active}::boolean, ${sv.isPublic}::boolean, ${sv.description}, ${sv.imageUrl},
+              ${sv.compareRate}::numeric, ${sv.delivery}, ${sv.details}, ${gallery}::jsonb,
               coalesce((select max(sort) + 1 from services), 0))`;
   }
   return 'ok';

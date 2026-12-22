@@ -3,13 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { addStarterServices, deleteService, saveService, toggleService, toggleServicePublic } from '@/actions/services';
+import GalleryUpload from './GalleryUpload';
 import ThumbUpload from './ThumbUpload';
 import { formatMoney, parseNum } from '@/lib/format';
 
-type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string };
-type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean; isPublic: boolean; description: string; imageUrl: string };
+type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: number; delivery: string; details: string; gallery: string[] };
+type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: string; delivery: string; details: string; gallery: string[] };
 
-const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '' };
+const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '', compareRate: '', delivery: '', details: '', gallery: [] };
 
 export default function ServiceManager({ services }: { services: Svc[] }) {
   const router = useRouter();
@@ -28,7 +29,12 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
 
   const submit = () =>
     run(
-      () => saveService({ id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active, isPublic: draft.isPublic, description: draft.description, imageUrl: draft.imageUrl }),
+      () =>
+        saveService({
+          id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active, isPublic: draft.isPublic,
+          description: draft.description, imageUrl: draft.imageUrl, compareRate: parseNum(draft.compareRate), delivery: draft.delivery,
+          details: draft.details, gallery: draft.gallery,
+        }),
       () => setDraft(blank),
     );
 
@@ -60,10 +66,24 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
             </div>
             {draft.isPublic && (
               <div className="border rounded-3 p-2 mb-3 bg-light">
-                <label className="form-label">ওয়েবসাইটের বিবরণ</label>
-                <textarea className="form-control form-control-sm mb-2" rows={3} value={draft.description} placeholder="যেমন: ২টি কনসেপ্ট, ৩ বার রিভিশন, প্রিন্ট-রেডি ফাইল" onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
                 <label className="form-label">কার্ডের ছবি (থাম্বনেইল)</label>
                 <ThumbUpload folder="services" value={draft.imageUrl} maxWidth={900} height={130} onChange={(u) => setDraft({ ...draft, imageUrl: u })} />
+                <div className="row g-2 mt-1">
+                  <div className="col-6">
+                    <label className="form-label">আগের দাম (ঐচ্ছিক)</label>
+                    <input inputMode="decimal" className="form-control form-control-sm text-end" value={draft.compareRate} placeholder="কেটে দেখাবে" onChange={(e) => setDraft({ ...draft, compareRate: e.target.value })} />
+                  </div>
+                  <div className="col-6">
+                    <label className="form-label">ডেলিভারি সময়</label>
+                    <input className="form-control form-control-sm" value={draft.delivery} placeholder="যেমন: ২–৩ দিন" onChange={(e) => setDraft({ ...draft, delivery: e.target.value })} />
+                  </div>
+                </div>
+                <label className="form-label mt-2">কী কী পাবেন <span className="small-muted">(প্রতি লাইনে একটি)</span></label>
+                <textarea className="form-control form-control-sm" rows={4} value={draft.description} placeholder={'২টি কনসেপ্ট\n৩ বার রিভিশন\nপ্রিন্ট-রেডি ফাইল'} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+                <label className="form-label mt-2">বিস্তারিত বিবরণ</label>
+                <textarea className="form-control form-control-sm" rows={4} value={draft.details} placeholder="কাজের ধরন, কী কী লাগবে, কীভাবে কাজ হবে…" onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
+                <label className="form-label mt-2">গ্যালারি — বড় ছবি / মকআপ</label>
+                <GalleryUpload value={draft.gallery} onChange={(g) => setDraft({ ...draft, gallery: g })} />
               </div>
             )}
             {error && <div className="alert alert-danger py-2">{error}</div>}
@@ -114,7 +134,7 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
                         </div>
                       </td>
                       <td className="text-end text-nowrap">
-                        <button className="btn btn-sm btn-light" onClick={() => setDraft({ id: s.id, name: s.name, unit: s.unit, rate: String(s.rate), active: s.active, isPublic: s.isPublic, description: s.description, imageUrl: s.imageUrl })}>এডিট</button>{' '}
+                        <button className="btn btn-sm btn-light" onClick={() => { setDraft({ ...s, rate: String(s.rate), compareRate: s.compareRate ? String(s.compareRate) : '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>এডিট</button>{' '}
                         <button className="btn btn-sm btn-light text-danger" disabled={pending}
                           onClick={() => confirm(`"${s.name}" সেবাটি তালিকা থেকে মুছবেন? আগের ইনভয়েসে কোনো প্রভাব পড়বে না।`) && run(() => deleteService(s.id))}>মুছুন</button>
                       </td>

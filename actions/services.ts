@@ -16,6 +16,10 @@ const schema = z.object({
   isPublic: z.boolean(),
   description: z.string().trim().max(600),
   imageUrl: z.string().trim().max(500).refine(isHttpUrl, 'ছবির লিংক সঠিক নয় (https:// দিয়ে শুরু হতে হবে)।'),
+  compareRate: z.number().min(0).max(1_000_000_000),
+  delivery: z.string().trim().max(60),
+  details: z.string().trim().max(5000),
+  gallery: z.array(z.string().trim().min(1).max(500).refine(isHttpUrl, 'গ্যালারির একটি লিংক সঠিক নয়।')).max(12, 'গ্যালারিতে সর্বোচ্চ ১২টি ছবি দেওয়া যাবে।'),
 });
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -25,13 +29,15 @@ export async function saveService(payload: z.input<typeof schema>): Promise<Resu
   const p = schema.safeParse(payload);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? 'তথ্য সঠিক নয়।' };
   try {
-    const r = await upsertService({ ...p.data, rate: round2(p.data.rate) });
+    const r = await upsertService({ ...p.data, rate: round2(p.data.rate), compareRate: round2(p.data.compareRate) });
     if (r === 'duplicate') return { ok: false, error: 'এই নামে আরেকটি সেবা আছে।' };
     revalidatePath('/services');
+    revalidatePath('/');
+    if (p.data.id) revalidatePath(`/package/${p.data.id}`);
     return { ok: true };
   } catch (e) {
     console.error(e);
-    return { ok: false, error: 'সেভ করতে সমস্যা হয়েছে।' };
+    return { ok: false, error: 'সেভ করতে সমস্যা হয়েছে। Neon-এ নতুন schema.sql চালানো হয়েছে তো?' };
   }
 }
 

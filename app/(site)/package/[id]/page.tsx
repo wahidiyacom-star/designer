@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import PackageCarousel from '@/components/site/PackageCarousel';
+import PackageGallery from '@/components/site/PackageGallery';
+import ShareButton from '@/components/site/ShareButton';
 import { imageSrc } from '@/lib/drive';
 import { formatMoney } from '@/lib/format';
 import { getSettings } from '@/lib/settings';
-import { publicService } from '@/lib/site';
+import { publicService, publicServices } from '@/lib/site';
 import { waNumber } from '@/lib/wa';
 
 type P = { params: Promise<{ id: string }> };
@@ -16,48 +19,132 @@ async function load(params: P['params']) {
 
 export async function generateMetadata({ params }: P) {
   const sv = await load(params);
-  return sv ? { title: sv.name, description: sv.description.slice(0, 160) } : { title: 'প্যাকেজ' };
+  if (!sv) return { title: 'প্যাকেজ' };
+  const img = imageSrc(sv.gallery[0] || sv.imageUrl, 1200);
+  const desc = (sv.description || sv.details).replace(/\s+/g, ' ').slice(0, 160);
+  return { title: sv.name, description: desc, openGraph: { title: sv.name, description: desc, images: img ? [img] : [] } };
 }
 
 export default async function PackagePage({ params }: P) {
-  const [sv, s] = await Promise.all([load(params), getSettings()]);
+  const [sv, s, all] = await Promise.all([load(params), getSettings(), publicServices().catch(() => [])]);
   if (!sv) notFound();
   const wa = waNumber(s.siteWhatsapp || s.phone);
-  const img = imageSrc(sv.imageUrl, 1200);
-  const ask = encodeURIComponent(`আসসালামু আলাইকুম, "${sv.name}" সম্পর্কে জানতে চাই।`);
+  const ask = encodeURIComponent(`আসসালামু আলাইকুম, "${sv.name}" প্যাকেজ সম্পর্কে জানতে চাই।`);
+  const images = sv.gallery.length ? sv.gallery : sv.imageUrl ? [sv.imageUrl] : [];
+  const features = sv.description.split('\n').map((l) => l.replace(/^[\s•\-*✓✔]+/, '').trim()).filter(Boolean);
+  const off = sv.compareRate > sv.rate && sv.rate > 0 ? Math.round(((sv.compareRate - sv.rate) / sv.compareRate) * 100) : 0;
+  const others = all.filter((x) => x.id !== sv.id);
+  const orderHref = `/order?service=${encodeURIComponent(sv.name)}`;
+
+  const price = sv.rate > 0 ? (
+    <>
+      <span className="pd-price">{formatMoney(sv.rate)} ৳</span>
+      {sv.unit && <span className="muted"> / {sv.unit}</span>}
+      {off > 0 && (
+        <>
+          <del className="pd-old">{formatMoney(sv.compareRate)} ৳</del>
+          <span className="pd-off">{off}% ছাড়</span>
+        </>
+      )}
+    </>
+  ) : (
+    <span className="pd-price fs-4">দাম আলোচনা সাপেক্ষে</span>
+  );
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: sv.name,
+    description: sv.description || sv.details,
+    image: images.map((u) => imageSrc(u, 1200)),
+    brand: { '@type': 'Organization', name: s.businessName },
+    ...(sv.rate > 0 ? { offers: { '@type': 'Offer', price: sv.rate, priceCurrency: 'BDT', availability: 'https://schema.org/InStock' } } : {}),
+  };
 
   return (
-    <section className="section">
-      <div className="site-wrap">
-        <Link href="/#services" className="small text-decoration-none">← সব সেবা ও প্যাকেজ</Link>
-        <div className="row g-4 g-lg-5 mt-1 align-items-start">
-          <div className="col-lg-6">
-            <div className="pkg-hero">
-              {img ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={img} alt={sv.name} referrerPolicy="no-referrer" />
-              ) : (
-                <span className="thumb-ph">{sv.name.charAt(0)}</span>
-              )}
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <h1 className="section-title mb-2">{sv.name}</h1>
-            <div className="fs-3 fw-bold text-accent mb-3">
-              {sv.rate > 0 ? <>{formatMoney(sv.rate)} ৳{sv.unit && <span className="fs-5 fw-normal muted"> / {sv.unit}</span>}</> : <span className="fs-5">দাম আলোচনা সাপেক্ষে</span>}
-            </div>
-            {sv.description ? (
-              <div className="mb-4" style={{ whiteSpace: 'pre-line', fontSize: 16, color: 'var(--ink-2)' }}>{sv.description}</div>
-            ) : (
-              <p className="muted mb-4">কাজের বিস্তারিত জানতে অর্ডার ফর্মে লিখুন বা WhatsApp-এ যোগাযোগ করুন।</p>
-            )}
-            <div className="d-flex flex-wrap gap-2">
-              <Link href={`/order?service=${encodeURIComponent(sv.name)}`} className="btn btn-primary btn-lg px-4">অর্ডার করুন</Link>
-              {wa && <a href={`https://wa.me/${wa}?text=${ask}`} target="_blank" rel="noreferrer" className="btn btn-wa btn-lg px-4">WhatsApp-এ জিজ্ঞাসা</a>}
-            </div>
-          </div>
+    <>
+      <div className="pd-band">
+        <div className="site-wrap">
+          <nav className="pd-crumb">
+            <Link href="/">হোম</Link><span>›</span><Link href="/#services">সেবা ও প্যাকেজ</Link><span>›</span><b>{sv.name}</b>
+          </nav>
         </div>
       </div>
-    </section>
+
+      <section className="site-wrap pd-wrap">
+        <div className="pd-card">
+          <div className="pd-media">
+            <PackageGallery images={images} title={sv.name} />
+          </div>
+
+          <aside className="pd-side">
+            <h1 className="pd-title">{sv.name}</h1>
+            <div className="pd-price-row">{price}</div>
+
+            {features.length > 0 && (
+              <ul className="pd-features">
+                {features.map((f, k) => <li key={k}>{f}</li>)}
+              </ul>
+            )}
+
+            <div className="pd-actions">
+              <Link href={orderHref} className="btn btn-primary btn-lg">অর্ডার করুন</Link>
+              {wa && <a href={`https://wa.me/${wa}?text=${ask}`} target="_blank" rel="noreferrer" className="btn btn-wa btn-lg">WhatsApp-এ জিজ্ঞাসা</a>}
+            </div>
+
+            <ul className="pd-meta">
+              {sv.delivery && <li><span>ডেলিভারি</span><b>{sv.delivery}</b></li>}
+              {sv.unit && <li><span>একক</span><b>{sv.unit}</b></li>}
+              <li><span>পেমেন্ট</span><b>কাজ বুঝে নেওয়ার পর</b></li>
+            </ul>
+
+            <div className="pd-by">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {s.logo ? <img src={s.logo} alt="" /> : <span className="brand-mark" style={{ background: s.accent }}>{s.businessName.charAt(0)}</span>}
+              <div className="flex-fill">
+                <small className="muted d-block">ডিজাইন করবে</small>
+                <b>{s.businessName}</b>
+              </div>
+              <ShareButton title={sv.name} className="btn btn-sm btn-light border" />
+            </div>
+          </aside>
+        </div>
+
+        {sv.details && (
+          <div className="pd-section">
+            <h2 className="pd-h2">বিস্তারিত বিবরণ</h2>
+            <div className="pd-details">{sv.details}</div>
+          </div>
+        )}
+
+        <div className="pd-section">
+          <h2 className="pd-h2">কীভাবে অর্ডার করবেন</h2>
+          <ol className="pd-steps">
+            <li><b>অর্ডার ফর্ম পূরণ</b><span>কাজের বিবরণ ও দরকারি ফাইলের Drive লিংক দিন।</span></li>
+            <li><b>আলোচনা</b><span>আমরা যোগাযোগ করে কাজ ও সময় নিশ্চিত করব।</span></li>
+            <li><b>খসড়া ও রিভিশন</b><span>আপনার মতামত অনুযায়ী ঠিক করে দেওয়া হবে।</span></li>
+            <li><b>ফাইনাল ফাইল</b><span>প্রিন্ট-রেডি ফাইল আপনার হাতে।</span></li>
+          </ol>
+        </div>
+
+        {others.length > 0 && (
+          <div className="pd-section">
+            <h2 className="pd-h2">আরও প্যাকেজ</h2>
+            <PackageCarousel services={others} />
+          </div>
+        )}
+      </section>
+
+      {/* মোবাইলে নিচে আটকে থাকা দাম + অর্ডার বার */}
+      <div className="pd-buybar no-print">
+        <div className="lh-sm">
+          <b>{sv.rate > 0 ? `${formatMoney(sv.rate)} ৳` : 'দাম আলোচনা সাপেক্ষে'}</b>
+          {off > 0 && <del className="ms-1 small muted">{formatMoney(sv.compareRate)} ৳</del>}
+        </div>
+        <Link href={orderHref} className="btn btn-primary">অর্ডার করুন</Link>
+      </div>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+    </>
   );
 }

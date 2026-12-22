@@ -92,7 +92,12 @@ create table if not exists services (
 -- ওয়েবসাইটে প্যাকেজ হিসেবে দেখানোর জন্য
 alter table services add column if not exists public      boolean not null default false;
 alter table services add column if not exists description text    not null default '';
-alter table services add column if not exists image_url   text    not null default '';   -- Google Drive লিংক
+alter table services add column if not exists image_url   text    not null default '';   -- কার্ডের থাম্বনেইল
+-- প্যাকেজের বিস্তারিত পেজ
+alter table services add column if not exists compare_rate numeric(14,2) not null default 0;  -- আগের দাম (কেটে দেখাবে)
+alter table services add column if not exists delivery     text    not null default '';       -- যেমন: ২–৩ দিন
+alter table services add column if not exists details      text    not null default '';       -- বিস্তারিত বিবরণ
+alter table services add column if not exists gallery      jsonb   not null default '[]'::jsonb; -- বড় ছবির তালিকা
 
 -- ---------- ওয়েবসাইট: পোর্টফোলিও ----------
 create table if not exists portfolio_items (

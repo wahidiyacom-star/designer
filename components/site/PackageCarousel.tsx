@@ -41,7 +41,8 @@ export default function PackageCarousel({ services }: { services: PublicService[
       <div className="pkg-track" ref={track} onScroll={check}>
         {services.map((sv) => (
           <div className="pkg-card" key={sv.id}>
-            <Link href={`/package/${sv.id}`} className="thumb">
+            <Link href={`/package/${sv.id}`} className="thumb position-relative">
+              {sv.compareRate > sv.rate && sv.rate > 0 && <span className="pkg-off">{Math.round(((sv.compareRate - sv.rate) / sv.compareRate) * 100)}% ছাড়</span>}
               {imageSrc(sv.imageUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imageSrc(sv.imageUrl, 700)} alt={sv.name} loading="lazy" referrerPolicy="no-referrer" />
@@ -53,8 +54,9 @@ export default function PackageCarousel({ services }: { services: PublicService[
               <div className="fw-bold fs-5">{sv.name}</div>
               <div className="price">
                 {sv.rate > 0 ? <>{formatMoney(sv.rate)} ৳{sv.unit && <span className="fs-6 fw-normal muted"> / {sv.unit}</span>}</> : <span className="fs-6">দাম আলোচনা সাপেক্ষে</span>}
+                {sv.compareRate > sv.rate && sv.rate > 0 && <del className="ms-2 fs-6 fw-normal muted">{formatMoney(sv.compareRate)} ৳</del>}
               </div>
-              {sv.description && <div className="desc clamp">{sv.description}</div>}
+              {sv.description && <div className="desc clamp">{sv.description.split('\n').filter(Boolean).join(' · ')}</div>}
               <div className="pkg-actions">
                 <Link href={`/package/${sv.id}`} className="btn btn-outline-primary">বিস্তারিত</Link>
                 <Link href={`/order?service=${encodeURIComponent(sv.name)}`} className="btn btn-primary">অর্ডার করুন</Link>

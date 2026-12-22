@@ -5,7 +5,7 @@ import { uploadThumb } from '@/actions/upload';
 import { imageSrc } from '@/lib/drive';
 
 /** ছবি বাছাই → ব্রাউজারেই ছোট করে WebP বানানো → Vercel Blob-এ আপলোড। চাইলে লিংকও বসানো যায়। */
-async function shrink(file: File, maxW: number): Promise<Blob> {
+export async function shrink(file: File, maxW: number): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, maxW / bmp.width);
   const w = Math.round(bmp.width * scale);
