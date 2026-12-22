@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
 import { logout } from '@/actions/auth';
 import Icon from './Icon';
 
@@ -61,7 +60,6 @@ type NavLink = { href: string; label: string; icon: string; badge?: string; exte
 
 export default function Sidebar({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
 
   const isActive = (href: string) => {
     if (href === '/invoices') return pathname === '/invoices' || /^\/invoices\/\d+/.test(pathname);
@@ -70,15 +68,10 @@ export default function Sidebar({ businessName, logo, newOrders = 0 }: { busines
 
   return (
     <>
-      <div className="mobile-bar no-print">
-        <button onClick={() => setOpen(true)} aria-label="মেনু খুলুন"><Icon name="menu" size={22} /></button>
-        <span className="fw-semibold">{businessName}</span>
-      </div>
-      <div className={`sidebar-backdrop no-print ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
-      <aside className={`sidebar no-print ${open ? 'open' : ''}`}>
-        <Link href="/dashboard" className="sidebar-brand" onClick={() => setOpen(false)}>
+      <aside className="sidebar no-print">
+        <Link href="/dashboard" className="sidebar-brand">
           <Brand name={businessName} logo={logo} />
-          <span className="name">{businessName}</span>
+          <span className="name lbl">{businessName}</span>
         </Link>
         <nav className="sidebar-nav">
           {groups.map((g) => (
@@ -86,14 +79,14 @@ export default function Sidebar({ businessName, logo, newOrders = 0 }: { busines
               {g.title && <div className="sidebar-section">{g.title}</div>}
               {(g.links as NavLink[]).map((l) =>
                 l.external ? (
-                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="sidebar-link">
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="sidebar-link" title={l.label}>
                     <Icon name={l.icon} />
-                    {l.label}
+                    <span className="lbl">{l.label}</span>
                   </a>
                 ) : (
-                  <Link key={l.href} href={l.href} className={`sidebar-link ${isActive(l.href) ? 'active' : ''}`} onClick={() => setOpen(false)}>
+                  <Link key={l.href} href={l.href} title={l.label} className={`sidebar-link ${isActive(l.href) ? 'active' : ''}`}>
                     <Icon name={l.icon} />
-                    {l.label}
+                    <span className="lbl">{l.label}</span>
                     {l.badge === 'orders' && newOrders > 0 && <span className="badge-new">{newOrders}</span>}
                   </Link>
                 ),
@@ -105,7 +98,7 @@ export default function Sidebar({ businessName, logo, newOrders = 0 }: { busines
           <form action={logout}>
             <button className="sidebar-link w-100 border-0 bg-transparent text-start">
               <Icon name="logout" />
-              লগআউট
+              <span className="lbl">লগআউট</span>
             </button>
           </form>
         </div>
