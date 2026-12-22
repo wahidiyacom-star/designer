@@ -13,6 +13,7 @@ const TABS: { href: string; label: string; icon: string; fab?: boolean }[] = [
   { href: '/dashboard', label: 'হোম', icon: 'home' },
   { href: '/invoices', label: 'ইনভয়েস', icon: 'invoice' },
   { href: '/payments', label: 'পেমেন্ট', icon: 'payment' },
+  { href: '/orders', label: 'অর্ডার', icon: 'order' },
 ];
 
 const FALLBACK: [RegExp, string][] = [
@@ -44,7 +45,7 @@ const DEEP: [RegExp, string][] = [
 ];
 
 export default function MobileShell({ businessName, logo, newOrders = 0, newReviews = 0 }: { businessName: string; logo: string; newOrders?: number; newReviews?: number }) {
-  const alerts = newOrders + newReviews;
+  const alerts = newReviews; // নতুন অর্ডারের সংখ্যা “অর্ডার” ট্যাবেই দেখায়
   const pathname = usePathname();
   const router = useRouter();
   const [sheet, setSheet] = useState(false);
@@ -110,7 +111,10 @@ export default function MobileShell({ businessName, logo, newOrders = 0, newRevi
             </Link>
           ) : (
             <Link key={t.href} href={t.href} className={`m-tab ${tabActive(t.href) ? 'active' : ''}`}>
-              <Icon name={t.icon} size={22} />
+              <span className="position-relative d-inline-flex">
+                <Icon name={t.icon} size={22} />
+                {t.href === '/orders' && newOrders > 0 && <span className="m-badge">{newOrders}</span>}
+              </span>
               <span>{t.label}</span>
             </Link>
           ),
