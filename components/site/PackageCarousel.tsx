@@ -9,12 +9,12 @@ import type { PublicService } from '@/lib/site';
 /** সেবার কার্ড এক সারিতে; বেশি হলে দুই পাশে আগে/পরে বাটন, মোবাইলে আঙুলে টেনেও সরানো যায় */
 export default function PackageCarousel({ services }: { services: PublicService[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ prev: false, next: false });
+  const [edge, setEdge] = useState({ prev: false, next: false, scroll: false });
 
   const check = () => {
     const el = track.current;
     if (!el) return;
-    setEdge({ prev: el.scrollLeft > 4, next: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    setEdge({ prev: el.scrollLeft > 4, next: el.scrollLeft + el.clientWidth < el.scrollWidth - 4, scroll: el.scrollWidth > el.clientWidth + 4 });
   };
   useEffect(() => {
     check();
@@ -33,8 +33,8 @@ export default function PackageCarousel({ services }: { services: PublicService[
 
   return (
     <div className="pkg-carousel">
-      {edge.prev && (
-        <button type="button" className="pkg-nav prev" onClick={() => go(-1)} aria-label="আগের">
+      {edge.scroll && (
+        <button type="button" className="pkg-nav prev" disabled={!edge.prev} onClick={() => go(-1)} aria-label="আগের">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
       )}
@@ -63,8 +63,8 @@ export default function PackageCarousel({ services }: { services: PublicService[
           </div>
         ))}
       </div>
-      {edge.next && (
-        <button type="button" className="pkg-nav next" onClick={() => go(1)} aria-label="পরের">
+      {edge.scroll && (
+        <button type="button" className="pkg-nav next" disabled={!edge.next} onClick={() => go(1)} aria-label="পরের">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
         </button>
       )}

@@ -1859,7 +1859,12 @@ a {
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
   z-index: 2;
 }
-.pkg-nav:hover {
+.pkg-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.pkg-nav:not(:disabled):hover {
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
