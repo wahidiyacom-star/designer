@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import LoginMenu from '@/components/site/LoginMenu';
 import { missingEnv } from '@/lib/env';
 import { getSettings } from '@/lib/settings';
 import { waNumber } from '@/lib/wa';
@@ -37,7 +36,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {wa && (
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="link">WhatsApp</a>
             )}
-            <LoginMenu />
+            <Link href="/login" className="btn btn-light border">লগইন</Link>
             <Link href="/order" className="btn btn-primary">অর্ডার করুন</Link>
           </nav>
         </div>
