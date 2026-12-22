@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ no: strin
   return { title: `ইনভয়েস ${no}` };
 }
 
-export default async function PrintInvoicePage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default async function PrintInvoicePage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string; share?: string }> }) {
   await requireAuth();
   const [{ no }, sp] = await Promise.all([params, searchParams]);
   const [v, s] = await Promise.all([getInvoice(Number(no), todayISO()), getSettings()]);
@@ -30,7 +30,7 @@ export default async function PrintInvoicePage({ params, searchParams }: { param
     <>
       <PrintToolbar
         message={sp.saved === '1' ? `ইনভয়েস ${num} সেভ হয়েছে।` : undefined}
-        extra={<WhatsAppButton size="md" mobile={v.mobile} text={invoiceMessage(s, v)} label="WhatsApp-এ পাঠান" />}
+        extra={<WhatsAppButton size="md" mobile={v.mobile} text={invoiceMessage(s, v)} label="WhatsApp-এ পাঠান" imageHere fileName={num} autoOpen={sp.share === '1'} />}
         closeHref="/invoices"
         afterSave={sp.saved === '1'}
       />

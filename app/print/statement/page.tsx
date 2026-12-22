@@ -12,7 +12,7 @@ export const metadata = { title: 'ক্লায়েন্ট স্টেট
 
 const bal = (b: number) => (b < 0 ? `অগ্রিম ${formatMoney(-b)}` : formatMoney(b));
 
-export default async function PrintStatementPage({ searchParams }: { searchParams: Promise<{ mobile?: string; from?: string; to?: string }> }) {
+export default async function PrintStatementPage({ searchParams }: { searchParams: Promise<{ mobile?: string; from?: string; to?: string; share?: string }> }) {
   await requireAuth();
   const sp = await searchParams;
   const mobile = normalizeMobile(sp.mobile ?? '');
@@ -38,6 +38,9 @@ export default async function PrintStatementPage({ searchParams }: { searchParam
             size="md"
             mobile={c.mobile}
             label="WhatsApp-এ পাঠান"
+            imageHere
+            fileName={`statement-${c.mobile}`}
+            autoOpen={sp.share === '1'}
             text={statementMessage(s, c, { from, to, start, end, opening, rows, totalDebit, totalCredit, closing })}
           />
         }

@@ -10,7 +10,7 @@ import { receiptMessage } from '@/lib/whatsapp';
 
 export const metadata = { title: 'মানি রিসিট' };
 
-export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default async function PrintReceiptPage({ params, searchParams }: { params: Promise<{ no: string }>; searchParams: Promise<{ saved?: string; share?: string }> }) {
   await requireAuth();
   const [{ no }, sp] = await Promise.all([params, searchParams]);
   const [p, s] = await Promise.all([getPayment(Number(no)), getSettings()]);
@@ -21,7 +21,7 @@ export default async function PrintReceiptPage({ params, searchParams }: { param
     <>
       <PrintToolbar
         message={sp.saved === '1' ? `পেমেন্ট সেভ হয়েছে — রিসিট ${num}` : undefined}
-        extra={<WhatsAppButton size="md" mobile={p.mobile} text={receiptMessage(s, p)} label="WhatsApp-এ পাঠান" />}
+        extra={<WhatsAppButton size="md" mobile={p.mobile} text={receiptMessage(s, p)} label="WhatsApp-এ পাঠান" imageHere fileName={num} autoOpen={sp.share === '1'} />}
         closeHref="/payments"
         afterSave={sp.saved === '1'}
       />
