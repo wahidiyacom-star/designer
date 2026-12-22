@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import PackageCarousel from '@/components/site/PackageCarousel';
 import PortfolioCard from '@/components/site/PortfolioCard';
 import { imageSrc } from '@/lib/drive';
-import { formatMoney } from '@/lib/format';
 import { getSettings } from '@/lib/settings';
 import { listPortfolio, publicServices } from '@/lib/site';
 import { waNumber } from '@/lib/wa';
@@ -51,26 +51,7 @@ export default async function HomePage() {
           <div className="site-wrap">
             <h2 className="section-title">সেবা ও প্যাকেজ</h2>
             <p className="section-sub">পছন্দের প্যাকেজ বেছে অর্ডার করুন, অথবা নিজের মতো কাজের বিবরণ দিন।</p>
-            <div className="pkg-grid">
-              {services.map((sv) => (
-                <div className="pkg-card" key={sv.id}>
-                  {imageSrc(sv.imageUrl) && (
-                    <div className="thumb">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imageSrc(sv.imageUrl, 700)} alt={sv.name} loading="lazy" referrerPolicy="no-referrer" />
-                    </div>
-                  )}
-                  <div className="body">
-                    <div className="fw-bold fs-5">{sv.name}</div>
-                    <div className="price">
-                      {sv.rate > 0 ? <>{formatMoney(sv.rate)} ৳{sv.unit && <span className="fs-6 fw-normal muted"> / {sv.unit}</span>}</> : <span className="fs-6">দাম আলোচনা সাপেক্ষে</span>}
-                    </div>
-                    {sv.description && <div className="desc">{sv.description}</div>}
-                    <Link href={`/order?service=${encodeURIComponent(sv.name)}`} className="btn btn-outline-primary mt-2">এই কাজের অর্ডার</Link>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <PackageCarousel services={services} />
           </div>
         </section>
       )}

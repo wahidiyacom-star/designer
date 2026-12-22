@@ -16,6 +16,15 @@ export async function publicServices(): Promise<PublicService[]> {
   return rows.map((r) => ({ id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url) }));
 }
 
+/** ওয়েবসাইটের একটি প্যাকেজ (বিস্তারিত পেজের জন্য) */
+export async function publicService(id: number): Promise<PublicService | null> {
+  const rows = (await db()`
+    select id, name, unit, rate::float8 as rate, description, image_url
+    from services where id = ${id} and public and active`) as Row[];
+  const r = rows[0];
+  return r ? { id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url) } : null;
+}
+
 // ---------------------------------------------------------------------
 // পোর্টফোলিও
 // ---------------------------------------------------------------------
