@@ -138,10 +138,9 @@ export default function InvoiceForm({
         const next = { ...l, [field]: value };
         if (field === 'category') {
           const sv = serviceMap.get(value.trim().toLowerCase());
-          if (sv) {
-            if (!l.rate.trim() || l.rate === '0') next.rate = sv.rate ? String(sv.rate) : l.rate;
-            if (!l.unit.trim()) next.unit = sv.unit;
-          }
+          // একক ফর্মে দেখানো হয় না — সেবার তালিকা থেকে আসে
+          next.unit = sv ? sv.unit : '';
+          if (sv && (!l.rate.trim() || l.rate === '0') && sv.rate) next.rate = String(sv.rate);
         }
         return next;
       }),
@@ -291,8 +290,7 @@ export default function InvoiceForm({
                     <th style={{ width: 36 }}>#</th>
                     <th>বইয়ের নাম / বিবরণ</th>
                     <th style={{ width: 210 }}>কাজের ধরন</th>
-                    <th style={{ width: 84 }} className="num">পরিমাণ</th>
-                    <th style={{ width: 84 }}>একক</th>
+                    <th style={{ width: 120 }} className="num">পরিমাণ</th>
                     <th style={{ width: 120 }} className="num">দর (৳)</th>
                     <th style={{ width: 120 }} className="num">মোট (৳)</th>
                     <th style={{ width: 112 }}></th>
@@ -308,8 +306,12 @@ export default function InvoiceForm({
                       <td>
                         <input list="categoryList" className="form-control form-control-sm" placeholder="যেমন: কভার ডিজাইন" value={l.category} onChange={(e) => update(l.key, 'category', e.target.value)} />
                       </td>
-                      <td><input inputMode="decimal" className="form-control form-control-sm text-end" value={l.qty} onChange={(e) => update(l.key, 'qty', e.target.value)} /></td>
-                      <td><input className="form-control form-control-sm" placeholder="টি" value={l.unit} onChange={(e) => update(l.key, 'unit', e.target.value)} /></td>
+                      <td>
+                        <div className="input-group input-group-sm">
+                          <input inputMode="decimal" className="form-control text-end" value={l.qty} onChange={(e) => update(l.key, 'qty', e.target.value)} />
+                          {l.unit && <span className="input-group-text bg-white">{l.unit}</span>}
+                        </div>
+                      </td>
                       <td><input inputMode="decimal" className="form-control form-control-sm text-end" value={l.rate} placeholder="0" onChange={(e) => update(l.key, 'rate', e.target.value)} /></td>
                       <td className="num fw-semibold">{formatMoney(l.amount)}</td>
                       <td className="text-end text-nowrap">
