@@ -9,17 +9,18 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 // ---------------------------------------------------------------------
 export type PublicService = {
   id: number; name: string; unit: string; rate: number; description: string; imageUrl: string;
-  compareRate: number; delivery: string; details: string; gallery: string[];
+  compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string; views: number;
 };
 const toPublic = (r: Row): PublicService => ({
   id: n(r.id), name: s(r.name), unit: s(r.unit), rate: n(r.rate), description: s(r.description), imageUrl: s(r.image_url),
   compareRate: n(r.compare_rate), delivery: s(r.delivery), details: s(r.details),
   gallery: Array.isArray(r.gallery) ? (r.gallery as unknown[]).map(String) : [],
+  specs: s(r.specs), tags: s(r.tags), views: n(r.views),
 });
 
 export async function publicServices(): Promise<PublicService[]> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
     from services where public and active order by sort, name`) as Row[];
   return rows.map(toPublic);
 }
@@ -27,9 +28,28 @@ export async function publicServices(): Promise<PublicService[]> {
 /** ওয়েবসাইটের একটি প্যাকেজ (বিস্তারিত পেজের জন্য) */
 export async function publicService(id: number): Promise<PublicService | null> {
   const rows = (await db()`
-    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery
+    select id, name, unit, rate::float8 as rate, description, image_url, compare_rate::float8 as compare_rate, delivery, details, gallery, specs, tags, views
     from services where id = ${id} and public and active`) as Row[];
   return rows[0] ? toPublic(rows[0]) : null;
+}
+
+/** প্যাকেজ পেজ দেখা হলে গণনা বাড়ায় (ব্যর্থ হলেও পেজ চলবে) */
+export async function bumpServiceView(id: number) {
+  await db()`update services set views = views + 1 where id = ${id}`;
+}
+
+/** প্যাকেজের সাথে মেলে এমন পোর্টফোলিও কাজ — ধরন বা কীওয়ার্ড মিললে আগে, না মিললে সাম্প্রতিক কাজ */
+export async function relatedPortfolio(words: string[], limit = 8): Promise<PortfolioItem[]> {
+  const keys = words.map((w) => w.trim().toLowerCase()).filter((w) => w.length > 1).slice(0, 12);
+  const rows = (await db()`
+    select * from portfolio_items
+    where published
+    order by (case when exists (
+               select 1 from unnest(${keys}::text[]) k
+               where lower(category) like '%' || k || '%' or lower(title) like '%' || k || '%' or k like '%' || lower(category) || '%' and category <> ''
+             ) then 0 else 1 end), sort, id desc
+    limit ${limit}`) as Row[];
+  return rows.map(mapPortfolio);
 }
 
 // ---------------------------------------------------------------------

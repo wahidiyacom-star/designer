@@ -19,6 +19,8 @@ const schema = z.object({
   compareRate: z.number().min(0).max(1_000_000_000),
   delivery: z.string().trim().max(60),
   details: z.string().trim().max(5000),
+  specs: z.string().trim().max(1500),
+  tags: z.string().trim().max(500),
   gallery: z.array(z.string().trim().min(1).max(500).refine(isHttpUrl, 'গ্যালারির একটি লিংক সঠিক নয়।')).max(12, 'গ্যালারিতে সর্বোচ্চ ১২টি ছবি দেওয়া যাবে।'),
 });
 

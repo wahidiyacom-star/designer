@@ -98,6 +98,9 @@ alter table services add column if not exists compare_rate numeric(14,2) not nul
 alter table services add column if not exists delivery     text    not null default '';       -- যেমন: ২–৩ দিন
 alter table services add column if not exists details      text    not null default '';       -- বিস্তারিত বিবরণ
 alter table services add column if not exists gallery      jsonb   not null default '[]'::jsonb; -- বড় ছবির তালিকা
+alter table services add column if not exists specs        text    not null default '';       -- "ফাইল ফরম্যাট: AI, PDF" — প্রতি লাইনে একটি
+alter table services add column if not exists tags         text    not null default '';       -- কীওয়ার্ড, কমা দিয়ে
+alter table services add column if not exists views        integer not null default 0;        -- কতবার দেখা হয়েছে
 
 -- ---------- ওয়েবসাইট: পোর্টফোলিও ----------
 create table if not exists portfolio_items (

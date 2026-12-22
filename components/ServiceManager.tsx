@@ -7,10 +7,10 @@ import GalleryUpload from './GalleryUpload';
 import ThumbUpload from './ThumbUpload';
 import { formatMoney, parseNum } from '@/lib/format';
 
-type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: number; delivery: string; details: string; gallery: string[] };
-type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: string; delivery: string; details: string; gallery: string[] };
+type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: number; delivery: string; details: string; gallery: string[]; specs: string; tags: string };
+type Draft = { id: number | null; name: string; unit: string; rate: string; active: boolean; isPublic: boolean; description: string; imageUrl: string; compareRate: string; delivery: string; details: string; gallery: string[]; specs: string; tags: string };
 
-const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '', compareRate: '', delivery: '', details: '', gallery: [] };
+const blank: Draft = { id: null, name: '', unit: '', rate: '', active: true, isPublic: false, description: '', imageUrl: '', compareRate: '', delivery: '', details: '', gallery: [], specs: '', tags: '' };
 
 export default function ServiceManager({ services }: { services: Svc[] }) {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
         saveService({
           id: draft.id, name: draft.name, unit: draft.unit, rate: parseNum(draft.rate), active: draft.active, isPublic: draft.isPublic,
           description: draft.description, imageUrl: draft.imageUrl, compareRate: parseNum(draft.compareRate), delivery: draft.delivery,
-          details: draft.details, gallery: draft.gallery,
+          details: draft.details, gallery: draft.gallery, specs: draft.specs, tags: draft.tags,
         }),
       () => setDraft(blank),
     );
@@ -82,6 +82,10 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
                 <textarea className="form-control form-control-sm" rows={4} value={draft.description} placeholder={'২টি কনসেপ্ট\n৩ বার রিভিশন\nপ্রিন্ট-রেডি ফাইল'} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
                 <label className="form-label mt-2">বিস্তারিত বিবরণ</label>
                 <textarea className="form-control form-control-sm" rows={4} value={draft.details} placeholder="কাজের ধরন, কী কী লাগবে, কীভাবে কাজ হবে…" onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
+                <label className="form-label mt-2">ফাইল ও অন্যান্য তথ্য <span className="small-muted">(প্রতি লাইনে “লেবেল: মান”)</span></label>
+                <textarea className="form-control form-control-sm" rows={3} value={draft.specs} placeholder={'ফাইল ফরম্যাট: AI, PDF\nসাইজ: ৭ × ৩ ফুট\nকালার মোড: CMYK'} onChange={(e) => setDraft({ ...draft, specs: e.target.value })} />
+                <label className="form-label mt-2">কীওয়ার্ড <span className="small-muted">(কমা দিয়ে)</span></label>
+                <input className="form-control form-control-sm" value={draft.tags} placeholder="ব্যানার, দোকানের ব্যানার, মাহফিল" onChange={(e) => setDraft({ ...draft, tags: e.target.value })} />
                 <label className="form-label mt-2">গ্যালারি — বড় ছবি / মকআপ</label>
                 <GalleryUpload value={draft.gallery} onChange={(g) => setDraft({ ...draft, gallery: g })} />
               </div>

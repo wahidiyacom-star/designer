@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PackageCarousel from '@/components/site/PackageCarousel';
 import PackageGallery from '@/components/site/PackageGallery';
-import ShareButton from '@/components/site/ShareButton';
+import PortfolioCard from '@/components/site/PortfolioCard';
+import ShareRow from '@/components/site/ShareRow';
 import { imageSrc } from '@/lib/drive';
 import { formatMoney } from '@/lib/format';
 import { getSettings } from '@/lib/settings';
-import { publicService, publicServices } from '@/lib/site';
+import { bumpServiceView, publicService, publicServices, relatedPortfolio } from '@/lib/site';
 import { waNumber } from '@/lib/wa';
 
 type P = { params: Promise<{ id: string }> };
@@ -22,12 +23,26 @@ export async function generateMetadata({ params }: P) {
   if (!sv) return { title: 'প্যাকেজ' };
   const img = imageSrc(sv.gallery[0] || sv.imageUrl, 1200);
   const desc = (sv.description || sv.details).replace(/\s+/g, ' ').slice(0, 160);
-  return { title: sv.name, description: desc, openGraph: { title: sv.name, description: desc, images: img ? [img] : [] } };
+  const keywords = sv.tags.split(/[,،]/).map((t) => t.trim()).filter(Boolean);
+  return { title: sv.name, description: desc, keywords, openGraph: { title: sv.name, description: desc, images: img ? [img] : [] }, twitter: { card: 'summary_large_image' } };
 }
 
 export default async function PackagePage({ params }: P) {
   const [sv, s, all] = await Promise.all([load(params), getSettings(), publicServices().catch(() => [])]);
   if (!sv) notFound();
+  const tags = sv.tags.split(/[,،]/).map((t) => t.trim()).filter(Boolean);
+  const specs = sv.specs
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const k = l.search(/[:：]/);
+      return k > 0 ? { k: l.slice(0, k).trim(), v: l.slice(k + 1).trim() } : { k: l, v: '' };
+    });
+  const [works] = await Promise.all([
+    relatedPortfolio([sv.name, ...tags, ...sv.name.split(/\s+/)], 8).catch(() => []),
+    bumpServiceView(sv.id).catch(() => undefined),
+  ]);
   const wa = waNumber(s.siteWhatsapp || s.phone);
   const ask = encodeURIComponent(`আসসালামু আলাইকুম, "${sv.name}" প্যাকেজ সম্পর্কে জানতে চাই।`);
   const images = sv.gallery.length ? sv.gallery : sv.imageUrl ? [sv.imageUrl] : [];
@@ -94,8 +109,10 @@ export default async function PackagePage({ params }: P) {
 
             <ul className="pd-meta">
               {sv.delivery && <li><span>ডেলিভারি</span><b>{sv.delivery}</b></li>}
+              {specs.map((x, k) => <li key={k}><span>{x.k}</span><b className="text-end">{x.v}</b></li>)}
               {sv.unit && <li><span>একক</span><b>{sv.unit}</b></li>}
               <li><span>পেমেন্ট</span><b>কাজ বুঝে নেওয়ার পর</b></li>
+              {sv.views > 0 && <li><span>দেখেছেন</span><b>{(sv.views + 1).toLocaleString('bn-BD')} বার</b></li>}
             </ul>
 
             <div className="pd-by">
@@ -105,15 +122,35 @@ export default async function PackagePage({ params }: P) {
                 <small className="muted d-block">ডিজাইন করবে</small>
                 <b>{s.businessName}</b>
               </div>
-              <ShareButton title={sv.name} className="btn btn-sm btn-light border" />
             </div>
+            <ShareRow title={sv.name} />
           </aside>
         </div>
 
-        {sv.details && (
+        {(sv.details || tags.length > 0) && (
           <div className="pd-section">
             <h2 className="pd-h2">বিস্তারিত বিবরণ</h2>
-            <div className="pd-details">{sv.details}</div>
+            <div className="pd-details">
+              {sv.details}
+              {tags.length > 0 && (
+                <div className={`pd-tags ${sv.details ? 'mt-3 pt-3 border-top' : ''}`}>
+                  <span className="small-muted me-1">কীওয়ার্ড:</span>
+                  {tags.map((t) => <span key={t} className="pd-tag">{t}</span>)}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {works.length > 0 && (
+          <div className="pd-section">
+            <div className="d-flex justify-content-between align-items-end gap-2 mb-2">
+              <h2 className="pd-h2 mb-0">এই ধরনের আমাদের কাজ</h2>
+              <Link href="/portfolio" className="small text-decoration-none">সব কাজ দেখুন →</Link>
+            </div>
+            <div className="pf-grid">
+              {works.map((p) => <PortfolioCard key={p.id} p={p} />)}
+            </div>
           </div>
         )}
 

@@ -2397,3 +2397,55 @@ a {
     bottom: calc(var(--m-tab) + var(--safe-b) + 76px);
   }
 }
+
+/* প্যাকেজ পেজ: শেয়ার ও কীওয়ার্ড */
+.pd-share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pd-share .sh {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.pd-share .sh:hover {
+  transform: translateY(-2px);
+}
+.pd-share .fb {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #fff;
+}
+.pd-share .wa {
+  background: #25d366;
+  border-color: #25d366;
+  color: #fff;
+}
+.pd-share .ms {
+  background: #0084ff;
+  border-color: #0084ff;
+  color: #fff;
+}
+.pd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  white-space: normal;
+}
+.pd-tag {
+  font-size: 13px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
