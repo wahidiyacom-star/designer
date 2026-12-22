@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { addStarterServices, deleteService, saveService, toggleService, toggleServicePublic } from '@/actions/services';
-import { imageSrc } from '@/lib/drive';
+import ThumbUpload from './ThumbUpload';
 import { formatMoney, parseNum } from '@/lib/format';
 
 type Svc = { id: number; name: string; unit: string; rate: number; active: boolean; isPublic: boolean; description: string; imageUrl: string };
@@ -62,12 +62,8 @@ export default function ServiceManager({ services }: { services: Svc[] }) {
               <div className="border rounded-3 p-2 mb-3 bg-light">
                 <label className="form-label">ওয়েবসাইটের বিবরণ</label>
                 <textarea className="form-control form-control-sm mb-2" rows={3} value={draft.description} placeholder="যেমন: ২টি কনসেপ্ট, ৩ বার রিভিশন, প্রিন্ট-রেডি ফাইল" onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-                <label className="form-label">ছবির লিংক (Google Drive)</label>
-                <input className="form-control form-control-sm" value={draft.imageUrl} placeholder="https://drive.google.com/file/d/…" onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} />
-                {imageSrc(draft.imageUrl) && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={imageSrc(draft.imageUrl, 400)} alt="" className="mt-2 rounded border" style={{ maxHeight: 120, maxWidth: '100%' }} />
-                )}
+                <label className="form-label">কার্ডের ছবি (থাম্বনেইল)</label>
+                <ThumbUpload folder="services" value={draft.imageUrl} maxWidth={900} height={130} onChange={(u) => setDraft({ ...draft, imageUrl: u })} />
               </div>
             )}
             {error && <div className="alert alert-danger py-2">{error}</div>}

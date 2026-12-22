@@ -53,3 +53,12 @@ lib/queries.ts  সব ডাটাবেস কুয়েরি
 lib/settings.ts প্রতিষ্ঠানের সেটিংস
 db/schema.sql   ডাটাবেস
 ```
+
+## ছবি রাখার নিয়ম (Vercel Blob + Google Drive)
+
+- **থাম্বনেইল** (সেবার কার্ডের ছবি, পোর্টফোলিওর ছোট ছবি) → অ্যাডমিন থেকে সরাসরি আপলোড হয়ে **Vercel Blob**-এ থাকে।
+  ব্রাউজারেই ছবিটা ছোট (সর্বোচ্চ ১০০০px, WebP) করে পাঠানো হয়, তাই সাইট দ্রুত খোলে।
+- **বড় মকআপ / পুরো কাজ** → Google Drive লিংক ("Anyone with the link → Viewer")।
+
+**একবারের সেটআপ:** Vercel → প্রজেক্ট → **Storage** → **Create** → **Blob** → প্রজেক্টে Connect।
+এতে `BLOB_READ_WRITE_TOKEN` নিজে থেকে বসে যায়। তারপর একবার **Redeploy** করুন।

@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { deletePortfolioItem, movePortfolioItem, savePortfolioItem, togglePortfolio } from '@/actions/site';
-import { driveId, imageSrc, openLink } from '@/lib/drive';
+import { imageSrc, openLink } from '@/lib/drive';
+import ThumbUpload from './ThumbUpload';
 
 type Item = { id: number; title: string; category: string; clientName: string; description: string; imageUrl: string; linkUrl: string; published: boolean };
 const blank = { id: null as number | null, title: '', category: '', clientName: '', description: '', imageUrl: '', linkUrl: '', published: true };
@@ -13,7 +14,6 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
   const [d, setD] = useState(blank);
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
-  const [imgOk, setImgOk] = useState(true);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
     start(async () => {
@@ -24,8 +24,6 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
       router.refresh();
     });
 
-  const preview = imageSrc(d.imageUrl, 600);
-  const looksDrive = d.imageUrl.includes('drive.google') || d.imageUrl.includes('docs.google');
 
   return (
     <div className="row g-3">
@@ -33,19 +31,9 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
         <div className="panel" style={{ position: 'sticky', top: 16 }}>
           <div className="panel-head"><h2>{d.id ? 'কাজ এডিট' : 'নতুন কাজ যোগ করুন'}</h2></div>
           <div className="panel-body">
-            <label className="form-label">ছবির লিংক (Google Drive) *</label>
-            <input className="form-control mb-1" value={d.imageUrl} placeholder="https://drive.google.com/file/d/…/view"
-              onChange={(e) => { setImgOk(true); setD({ ...d, imageUrl: e.target.value }); }} />
-            {looksDrive && !driveId(d.imageUrl) && <div className="small text-danger mb-1">এটা ফাইলের লিংক মনে হচ্ছে না — Drive-এ ছবির ওপর ডান-ক্লিক → Share → Copy link দিন।</div>}
-            <div className="border rounded-3 d-grid mb-3" style={{ height: 180, placeItems: 'center', background: '#f1f5f9', overflow: 'hidden' }}>
-              {preview && imgOk ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="" referrerPolicy="no-referrer" style={{ maxHeight: 178, maxWidth: '100%', objectFit: 'contain' }} onError={() => setImgOk(false)} />
-              ) : (
-                <span className="small-muted text-center px-3">
-                  {preview && !imgOk ? 'ছবি আসছে না — Drive-এ “Anyone with the link → Viewer” করে শেয়ার করা আছে তো?' : 'লিংক দিলে এখানে ছবি দেখাবে'}
-                </span>
-              )}
+            <label className="form-label">থাম্বনেইল ছবি *</label>
+            <div className="mb-3">
+              <ThumbUpload folder="portfolio" value={d.imageUrl} maxWidth={1000} height={180} onChange={(u) => setD({ ...d, imageUrl: u })} />
             </div>
 
             <label className="form-label">কাজের নাম *</label>
@@ -63,9 +51,9 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
             </div>
             <label className="form-label">ছোট বিবরণ</label>
             <textarea className="form-control mb-2" rows={2} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} />
-            <label className="form-label">বড় ছবি / পুরো কাজের লিংক (ঐচ্ছিক)</label>
-            <input className="form-control mb-1" value={d.linkUrl} placeholder="Drive ফোল্ডার বা PDF লিংক" onChange={(e) => setD({ ...d, linkUrl: e.target.value })} />
-            <div className="small-muted mb-2">না দিলে ছবিতে চাপলে ছবিটাই বড় করে খুলবে।</div>
+            <label className="form-label">বড় মকআপ / পুরো কাজের Google Drive লিংক</label>
+            <input className="form-control mb-1" value={d.linkUrl} placeholder="https://drive.google.com/…" onChange={(e) => setD({ ...d, linkUrl: e.target.value })} />
+            <div className="small-muted mb-2">ওয়েবসাইটে থাম্বনেইলে চাপলে এই লিংক খুলবে। না দিলে থাম্বনেইলটাই বড় করে খুলবে।</div>
             <div className="form-check mb-3">
               <input id="pf-pub" type="checkbox" className="form-check-input" checked={d.published} onChange={(e) => setD({ ...d, published: e.target.checked })} />
               <label htmlFor="pf-pub" className="form-check-label">ওয়েবসাইটে দেখাবে</label>

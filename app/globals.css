@@ -1760,3 +1760,22 @@ a {
     background: #eef1f6;
   }
 }
+
+/* থাম্বনেইল আপলোডের ঘর */
+.thumb-drop {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.thumb-drop:hover {
+  border-color: var(--accent);
+}
+.thumb-drop img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}

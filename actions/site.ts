@@ -15,7 +15,7 @@ const portfolioSchema = z.object({
   category: z.string().trim().max(80),
   clientName: z.string().trim().max(120),
   description: z.string().trim().max(600),
-  imageUrl: url.refine((v) => v !== '', 'ছবির লিংক দিন।'),
+  imageUrl: url.refine((v) => v !== '', 'থাম্বনেইল ছবি দিন।'),
   linkUrl: url,
   published: z.boolean(),
 });
