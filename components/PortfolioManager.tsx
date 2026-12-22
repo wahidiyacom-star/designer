@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { deletePortfolioItem, movePortfolioItem, savePortfolioItem, togglePortfolio } from '@/actions/site';
-import { imageSrc, openLink } from '@/lib/drive';
+import { behanceCover, deletePortfolioItem, movePortfolioItem, savePortfolioItem, togglePortfolio } from '@/actions/site';
+import { behanceProjectId, driveFolderId, driveId, imageSrc, openLink } from '@/lib/drive';
 import ThumbUpload from './ThumbUpload';
 
 type Item = { id: number; title: string; category: string; clientName: string; description: string; imageUrl: string; linkUrl: string; published: boolean };
@@ -14,6 +14,23 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
   const [d, setD] = useState(blank);
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
+
+  const [thumbMsg, setThumbMsg] = useState('');
+  const linkKind = behanceProjectId(d.linkUrl) ? 'Behance প্রজেক্ট — সাইটে পুরো প্রজেক্ট দেখাবে' : driveFolderId(d.linkUrl) ? 'Drive ফোল্ডার — সাইটে ফাইলগুলো দেখাবে' : driveId(d.linkUrl) ? 'Drive ফাইল — সাইটে বড় করে দেখাবে' : '';
+
+  /** বড় লিংক থেকে থাম্বনেইল নিজে থেকে */
+  const autoThumb = async () => {
+    setThumbMsg('');
+    const u = d.linkUrl.trim();
+    if (!u || d.imageUrl) return;
+    if (behanceProjectId(u)) {
+      const r = await behanceCover(u);
+      if (r.ok) setD((x) => ({ ...x, imageUrl: x.imageUrl || r.url, title: x.title || r.title }));
+      else setThumbMsg(r.error);
+    } else if (driveId(u) && !driveFolderId(u)) {
+      setD((x) => ({ ...x, imageUrl: x.imageUrl || u }));
+    }
+  };
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
     start(async () => {
@@ -51,9 +68,11 @@ export default function PortfolioManager({ items, categories }: { items: Item[];
             </div>
             <label className="form-label">ছোট বিবরণ</label>
             <textarea className="form-control mb-2" rows={2} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} />
-            <label className="form-label">বড় মকআপ / পুরো কাজের Google Drive লিংক</label>
-            <input className="form-control mb-1" value={d.linkUrl} placeholder="https://drive.google.com/…" onChange={(e) => setD({ ...d, linkUrl: e.target.value })} />
-            <div className="small-muted mb-2">ওয়েবসাইটে থাম্বনেইলে চাপলে এই লিংক খুলবে। না দিলে থাম্বনেইলটাই বড় করে খুলবে।</div>
+            <label className="form-label">বড় মকআপ / পুরো কাজের লিংক <span className="small-muted">(Google Drive বা Behance)</span></label>
+            <input className="form-control mb-1" value={d.linkUrl} placeholder="https://drive.google.com/… বা https://www.behance.net/gallery/…" onChange={(e) => setD({ ...d, linkUrl: e.target.value.trim() })} onBlur={autoThumb} />
+            {linkKind && <div className="small text-success mb-1">✓ {linkKind}</div>}
+            {thumbMsg && <div className="small text-danger mb-1">{thumbMsg}</div>}
+            <div className="small-muted mb-2">Behance প্রজেক্ট বা Drive-এর ছবির লিংক দিলে থাম্বনেইল নিজে থেকে বসে যায় (থাম্বনেইল ফাঁকা থাকলে)। ওয়েবসাইটে চাপলে কাজটা সাইটের ভেতরেই পপআপে খুলবে।</div>
             <div className="form-check mb-3">
               <input id="pf-pub" type="checkbox" className="form-check-input" checked={d.published} onChange={(e) => setD({ ...d, published: e.target.checked })} />
               <label htmlFor="pf-pub" className="form-check-label">ওয়েবসাইটে দেখাবে</label>

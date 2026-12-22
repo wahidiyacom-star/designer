@@ -14,7 +14,7 @@ export default async function PortfolioAdminPage() {
     <>
       <PageHead
         title="পোর্টফোলিও"
-        sub={<>ছবি Google Drive-এ রাখুন → Share → <b>Anyone with the link</b> (Viewer) → Copy link, তারপর এখানে দিন।</>}
+        sub={<>থাম্বনেইল আপলোড করুন, অথবা Behance প্রজেক্ট / Google Drive লিংক দিন (Drive-এ Share → <b>Anyone with the link</b>)।</>}
       >
         <a href="/portfolio" target="_blank" rel="noreferrer" className="btn btn-light border">ওয়েবসাইটে দেখুন ↗</a>
       </PageHead>

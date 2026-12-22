@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
-import { isHttpUrl } from '@/lib/drive';
+import { behanceLink, behanceProjectId, isHttpUrl } from '@/lib/drive';
 import { deletePortfolio, movePortfolio, savePortfolio, setPortfolioPublished, updateOrder, type OrderStatus } from '@/lib/site';
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -74,4 +74,29 @@ export async function setOrderStatus(id: number, status: OrderStatus, note: stri
   const r = await safe(() => updateOrder(id, status, note.trim().slice(0, 1000)));
   if (r.ok) revalidatePath('/orders');
   return r;
+}
+
+/** Behance প্রজেক্টের কভার ছবি (og:image) — পোর্টফোলিওর থাম্বনেইল নিজে থেকে বসাতে */
+export async function behanceCover(url: string): Promise<{ ok: true; url: string; title: string } | { ok: false; error: string }> {
+  await requireAuth();
+  const id = behanceProjectId(url);
+  if (!id) return { ok: false, error: 'এটা Behance প্রজেক্টের লিংক নয় (behance.net/gallery/…)।' };
+  try {
+    const res = await fetch(behanceLink(id), {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JCGBot/1.0)', Accept: 'text/html' },
+      signal: AbortSignal.timeout(8000),
+      cache: 'no-store',
+    });
+    const html = (await res.text()).slice(0, 400_000);
+    const meta = (prop: string) =>
+      new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i').exec(html)?.[1] ??
+      new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i').exec(html)?.[1] ??
+      '';
+    const img = meta('og:image').replace(/&amp;/g, '&');
+    if (!/^https:\/\//.test(img)) return { ok: false, error: 'Behance থেকে ছবি পাওয়া গেল না — প্রজেক্টটি পাবলিক তো? না হলে ছবি আপলোড করুন।' };
+    const title = meta('og:title').replace(/&amp;/g, '&').replace(/\s*::\s*Behance\s*$/i, '').replace(/\s*on Behance\s*$/i, '').trim();
+    return { ok: true, url: img, title };
+  } catch {
+    return { ok: false, error: 'Behance-এ পৌঁছানো গেল না, একটু পরে চেষ্টা করুন বা ছবি আপলোড করুন।' };
+  }
 }
