@@ -3401,3 +3401,25 @@ button.pf-card {
 .pd-rating .stars {
   text-shadow: 0 1px 0 rgba(180, 83, 9, 0.15);
 }
+
+/* ব্যানারের পরের অংশের ফাঁকা কমানো */
+.hero-banner {
+  padding-bottom: 12px;
+}
+.hero-banner + .section {
+  padding-top: 32px;
+}
+.section {
+  padding: 48px 0;
+}
+@media (max-width: 767px) {
+  .hero-banner {
+    padding-bottom: 6px;
+  }
+  .hero-banner + .section {
+    padding-top: 24px;
+  }
+  .section {
+    padding: 36px 0;
+  }
+}
