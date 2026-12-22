@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import MobileTabbar from '@/components/site/MobileTabbar';
 import { missingEnv } from '@/lib/env';
 import { getSettings } from '@/lib/settings';
 import { waNumber } from '@/lib/wa';
@@ -43,6 +44,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </header>
 
       <main>{children}</main>
+
+      <MobileTabbar
+        items={[
+          { href: '/', label: 'হোম', icon: 'home' },
+          { href: '/portfolio', label: 'পোর্টফোলিও', icon: 'image' },
+          { href: '/order', label: 'অর্ডার করুন', icon: 'plus', fab: true },
+          wa ? { href: `https://wa.me/${wa}`, label: 'WhatsApp', icon: 'chat', external: true } : { href: '/#services', label: 'সেবা', icon: 'services' },
+          { href: '/login', label: 'লগইন', icon: 'user' },
+        ]}
+      />
 
       <footer className="site-footer">
         <div className="site-wrap d-flex flex-wrap gap-3 justify-content-between">

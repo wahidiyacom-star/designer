@@ -14,6 +14,14 @@ const paths: Record<string, string> = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8v-7Z',
   edit: 'M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4',
+  back: 'M15 18l-6-6 6-6',
+  more: 'M5 5h4v4H5V5Zm10 0h4v4h-4V5ZM5 15h4v4H5v-4Zm10 0h4v4h-4v-4Z',
+  home: 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z',
+  order: 'M6 6h15l-2 8H8L6 3H3M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+  user: 'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  image: 'M4 5h16v14H4V5Zm0 10 4-4 4 4 3-3 5 5M15 9.5a1 1 0 1 0 0-.01',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
 };
 

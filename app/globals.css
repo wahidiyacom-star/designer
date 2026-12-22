@@ -175,38 +175,6 @@ a {
   margin: 0 auto;
   padding: 28px 28px 48px;
 }
-/* বাম প্যানেল সবসময় স্থির; ছোট পর্দায় শুধু আইকন (লেবেল টুলটিপে) */
-@media (max-width: 767px) {
-  :root {
-    --sidebar-w: 62px;
-  }
-  .sidebar .lbl,
-  .sidebar-section {
-    display: none;
-  }
-  .sidebar-brand {
-    justify-content: center;
-    padding: 14px 8px;
-  }
-  .sidebar-nav {
-    padding: 8px 6px;
-  }
-  .sidebar-link {
-    justify-content: center;
-    padding: 11px 0;
-    position: relative;
-  }
-  .sidebar-link .badge-new {
-    position: absolute;
-    top: 3px;
-    right: 6px;
-    margin: 0;
-  }
-  .app-content {
-    padding: 18px 12px 40px;
-  }
-}
-
 /* ---------- পেজ ও কার্ড ---------- */
 .page-head {
   display: flex;
@@ -896,11 +864,7 @@ a {
 .site-nav a.link:hover {
   background: #f1f5f9;
 }
-@media (max-width: 700px) {
-  .site-nav a.link {
-    display: none;
-  }
-}
+
 .hero {
   background: linear-gradient(160deg, var(--accent-soft), #fff 60%);
   padding: 64px 0 56px;
@@ -1134,4 +1098,571 @@ a {
   display: block;
   color: var(--muted);
   font-size: 12.5px;
+}
+
+/* =====================================================================
+   মোবাইল অ্যাপ মোড — শুধু ছোট পর্দায় (≤ ৭৬৭px)। ডেস্কটপে এর কিছুই দেখা যায় না।
+   ===================================================================== */
+.m-appbar,
+.m-tabbar,
+.m-sheet,
+.m-sheet-backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --m-bar: 56px;
+    --m-tab: 62px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+  body.m-lock {
+    overflow: hidden;
+  }
+  /* iOS-এ ঘরে চাপ দিলে জুম হয়ে যাওয়া বন্ধ (১৬px-এর কম হলে জুম করে) */
+  .form-control,
+  .form-select,
+  .form-control-sm,
+  .form-select-sm,
+  .input-group-text {
+    font-size: 16px !important;
+  }
+  .form-control,
+  .form-select {
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  .btn {
+    border-radius: 10px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-sm {
+    min-height: 34px;
+  }
+  .btn:active,
+  .m-tab:active,
+  .m-tile:active,
+  .panel a:active {
+    transform: scale(0.97);
+  }
+
+  /* ---------- অ্যাডমিন শেল ---------- */
+  .sidebar {
+    display: none !important;
+  }
+  .app-main {
+    margin-left: 0;
+  }
+  .app-content {
+    padding: calc(var(--m-bar) + var(--safe-t) + 14px) 12px calc(var(--m-tab) + var(--safe-b) + 24px);
+  }
+  .app-shell .page-head .page-title {
+    display: none; /* শিরোনাম উপরের বারে দেখায় */
+  }
+  .app-shell .page-head {
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .app-shell .page-head > div:first-child:not(:has(.page-sub)) {
+    display: none;
+  }
+
+  .m-appbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: calc(var(--m-bar) + var(--safe-t));
+    padding: var(--safe-t) 6px 0;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(1.6) blur(12px);
+    -webkit-backdrop-filter: saturate(1.6) blur(12px);
+    border-bottom: 1px solid var(--line);
+    z-index: 1030;
+  }
+  .m-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 17.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 4px;
+  }
+  .m-brand {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .m-brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .m-brand .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .m-icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    position: relative;
+  }
+  .m-icon-btn:active {
+    background: #eef1f6;
+  }
+  .m-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid #fff;
+  }
+
+  /* নিচের ট্যাব বার */
+  .m-tabbar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    position: fixed;
+    inset: auto 0 0 0;
+    height: calc(var(--m-tab) + var(--safe-b));
+    padding-bottom: var(--safe-b);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: saturate(1.6) blur(12px);
+    -webkit-backdrop-filter: saturate(1.6) blur(12px);
+    border-top: 1px solid var(--line);
+    z-index: 1030;
+  }
+  .m-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    border: 0;
+    background: transparent;
+    transition: color 0.15s;
+  }
+  .m-tab.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .m-tab.active svg {
+    stroke-width: 2.3;
+  }
+  .m-fab {
+    flex: 0 0 auto;
+    width: 54px;
+    height: 54px;
+    margin: -18px 6px 0;
+    align-self: flex-start;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+    border: 4px solid var(--bg);
+  }
+  .m-fab:active {
+    transform: scale(0.92);
+  }
+  .m-badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  /* “আরও” বটম শিট */
+  .m-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1050;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .m-sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .m-sheet {
+    display: block;
+    position: fixed;
+    inset: auto 0 0 0;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 6px 0 calc(18px + var(--safe-b));
+    z-index: 1060;
+    transform: translateY(105%);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+  }
+  .m-sheet.open {
+    transform: none;
+  }
+  .m-grabber {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: #cbd5e1;
+    margin: 4px auto 8px;
+  }
+  .m-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px 6px;
+  }
+  .m-sheet-group {
+    padding: 6px 12px;
+  }
+  .m-sheet-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 6px 6px;
+  }
+  .m-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .m-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 2px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--ink-2);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .m-tile .ic {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+  .m-tile.active .ic {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- পেজের অংশগুলো ---------- */
+  .panel {
+    border-radius: 16px;
+    border-color: #e8ecf3;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .panel-head {
+    padding: 12px 14px;
+  }
+  .panel-body {
+    padding: 14px;
+  }
+  .stat .value {
+    font-size: 1.3rem;
+  }
+  /* ফিল্টার/ট্যাবগুলো এক লাইনে, আঙুলে টেনে সরানো যায় */
+  .tabs-pill,
+  .chips,
+  .page-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs-pill::-webkit-scrollbar,
+  .chips::-webkit-scrollbar,
+  .page-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-pill a,
+  .chips a,
+  .page-tabs .tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tabs-pill a {
+    padding: 8px 16px;
+  }
+
+  /* ---------- টেবিল → কার্ড ---------- */
+  .table-responsive:has(> table.m-cards) {
+    overflow: visible;
+  }
+  table.m-cards {
+    min-width: 0 !important;
+    margin: 0;
+  }
+  table.m-cards,
+  table.m-cards tbody,
+  table.m-cards tfoot,
+  table.m-cards tr,
+  table.m-cards td {
+    display: block;
+    width: auto !important;
+    max-width: none !important;
+  }
+  table.m-cards thead {
+    display: none;
+  }
+  table.m-cards tbody,
+  table.m-cards tfoot {
+    padding: 10px;
+  }
+  table.m-cards tr {
+    display: flex !important;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e8ecf3;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  table.m-cards tbody tr:last-child {
+    margin-bottom: 0;
+  }
+  table.m-cards > tbody > tr > td,
+  table.m-cards > tfoot > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0 !important;
+    border: 0 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    background: transparent !important;
+  }
+  table.m-cards > tbody > tr > td::before,
+  table.m-cards > tfoot > tr > td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  table.m-cards td[data-label='']::before {
+    display: none;
+  }
+  table.m-cards td.m-empty {
+    display: none !important;
+  }
+  /* প্রথম ঘর = কার্ডের শিরোনাম */
+  table.m-cards > tbody > tr > td:first-child {
+    font-size: 16px;
+    font-weight: 600;
+    justify-content: flex-start;
+    text-align: left !important;
+    flex-wrap: wrap;
+    padding-bottom: 7px !important;
+    margin-bottom: 3px;
+    border-bottom: 1px dashed #e8ecf3 !important;
+  }
+  table.m-cards > tbody > tr > td:first-child::before {
+    display: none;
+  }
+  table.m-cards > tbody > tr > td > div {
+    text-align: right;
+  }
+  table.m-cards > tbody > tr > td:first-child > div {
+    text-align: left;
+    width: 100%;
+  }
+  /* প্রথম ঘরে শুধু সুইচ থাকলে (সেবার তালিকা) পরের ঘরটাই শিরোনাম হবে */
+  table.m-cards > tbody > tr > td:first-child:has(.form-check) {
+    order: 1;
+    font-size: inherit;
+    font-weight: 400;
+    justify-content: space-between;
+    padding-bottom: 5px !important;
+    margin-bottom: 0;
+    border-bottom: 0 !important;
+  }
+  table.m-cards > tbody > tr > td:first-child:has(.form-check)::before {
+    display: block;
+  }
+  table.m-cards > tbody > tr > td:first-child:has(.form-check) + td {
+    order: -1;
+    font-size: 16px;
+    justify-content: flex-start;
+    padding-bottom: 7px !important;
+    margin-bottom: 3px;
+    border-bottom: 1px dashed #e8ecf3 !important;
+  }
+  table.m-cards > tbody > tr > td:first-child:has(.form-check) + td::before {
+    display: none;
+  }
+  table.m-cards > tbody > tr > td:last-child {
+    order: 5;
+  }
+  /* লেবেলহীন শেষ ঘর = বাটনের সারি */
+  table.m-cards > tbody > tr > td[data-label='']:last-child:not(:first-child) {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 9px !important;
+    margin-top: 4px;
+    border-top: 1px solid #f1f5f9 !important;
+  }
+  table.m-cards tfoot tr {
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+  table.m-cards tfoot td[colspan] {
+    justify-content: flex-start;
+    font-weight: 700;
+  }
+  table.m-cards tbody tr:hover > td {
+    background: transparent !important;
+  }
+
+  /* ইনভয়েস ফর্মের লাইনগুলো কার্ডে, ইনপুট পুরো চওড়া */
+  table.m-cards.items-table > tbody > tr > td:first-child {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  table.m-cards.items-table > tbody > tr > td:first-child::after {
+    content: 'নং লাইন';
+    margin-left: 4px;
+  }
+  table.m-cards.items-table > tbody > tr > td:not(:first-child):not(:last-child) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  table.m-cards.items-table > tbody > tr > td:not(:first-child)::before {
+    font-size: 12.5px;
+  }
+  table.m-cards.items-table > tbody > tr > td.num {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  table.m-cards.items-table input {
+    text-align: left;
+  }
+
+  /* ---------- প্রিন্ট পেজ ---------- */
+  .print-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 auto;
+    padding: calc(8px + var(--safe-t)) 10px 8px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .print-toolbar .btn {
+    flex: 1 1 auto;
+  }
+  .doc {
+    margin-top: 12px;
+    border-radius: 0;
+  }
+
+  /* ---------- লগইন ---------- */
+  .login-wrap {
+    align-items: flex-start;
+    padding: calc(40px + var(--safe-t)) 14px 24px;
+    background: linear-gradient(180deg, #0f172a 0, #1e293b 230px, var(--bg) 230px);
+  }
+  .login-wrap > .panel {
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  }
+
+  /* ---------- ওয়েবসাইট ও ক্লায়েন্ট পোর্টাল ---------- */
+  .site .site-header {
+    padding-top: var(--safe-t);
+  }
+  .site .site-header .site-wrap {
+    height: 56px;
+    padding: 0 14px;
+  }
+  .site .site-nav a.link,
+  .site .site-nav > .btn {
+    display: none;
+  }
+  .site .site-brand {
+    font-size: 16px;
+  }
+  .site .site-brand img {
+    height: 34px;
+  }
+  .site {
+    padding-bottom: calc(var(--m-tab) + var(--safe-b));
+  }
+  .site-wrap {
+    padding: 0 14px;
+  }
+  .site-footer {
+    padding-bottom: 20px;
+  }
+}
+
+/* হোম স্ক্রিন থেকে "অ্যাপ" হিসেবে চালালে টেক্সট বাছাই/দীর্ঘ চাপের মেনু কম */
+@media (display-mode: standalone) {
+  .m-tabbar,
+  .m-appbar,
+  .m-sheet {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }

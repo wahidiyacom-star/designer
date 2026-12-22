@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { logout } from '@/actions/auth';
 import Icon from './Icon';
 
-const groups = [
+export const groups = [
   {
     title: '',
     links: [{ href: '/dashboard', label: 'ড্যাশবোর্ড', icon: 'dashboard' }],
@@ -56,7 +56,7 @@ function Brand({ name, logo }: { name: string; logo: string }) {
   );
 }
 
-type NavLink = { href: string; label: string; icon: string; badge?: string; external?: boolean };
+export type NavLink = { href: string; label: string; icon: string; badge?: string; external?: boolean };
 
 export default function Sidebar({ businessName, logo, newOrders = 0 }: { businessName: string; logo: string; newOrders?: number }) {
   const pathname = usePathname();
