@@ -1,10 +1,12 @@
 import DocHeader from '@/components/DocHeader';
 import PrintToolbar from '@/components/PrintToolbar';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import { requireAuth } from '@/lib/auth';
 import { formatDate, formatMoney, isISODate, todayISO } from '@/lib/format';
 import { normalizeMobile } from '@/lib/phone';
 import { getClient, getLedger } from '@/lib/queries';
 import { getSettings } from '@/lib/settings';
+import { statementMessage } from '@/lib/whatsapp';
 
 export const metadata = { title: 'ক্লায়েন্ট স্টেটমেন্ট' };
 
@@ -29,7 +31,17 @@ export default async function PrintStatementPage({ searchParams }: { searchParam
 
   return (
     <>
-      <PrintToolbar closeHref={`/ledger?${backQs}`} />
+      <PrintToolbar
+        closeHref={`/ledger?${backQs}`}
+        extra={
+          <WhatsAppButton
+            size="md"
+            mobile={c.mobile}
+            label="WhatsApp-এ পাঠান"
+            text={statementMessage(s, c, { from, to, start, end, opening, rows, totalDebit, totalCredit, closing })}
+          />
+        }
+      />
       <div className="doc">
         <div className="doc-band" />
         <div className="doc-inner">

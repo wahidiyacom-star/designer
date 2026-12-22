@@ -96,3 +96,45 @@ export function receiptMessage(s: Biz, p: { receiptNo: number; date: string; cus
     .filter((l) => l != null)
     .join('\n');
 }
+
+/** ক্লায়েন্ট স্টেটমেন্ট বার্তা (খুব লম্বা হলে শেষের ৩০টি লেনদেন) */
+export function statementMessage(
+  s: Biz,
+  c: { name: string; mobile: string },
+  d: {
+    from: string | null;
+    to: string | null;
+    start?: string;
+    end: string;
+    opening: number;
+    rows: { date: string; kind: 'bill' | 'payment'; refNo: number; debit: number; credit: number; balance: number }[];
+    totalDebit: number;
+    totalCredit: number;
+    closing: number;
+  },
+): string {
+  const bal = (b: number) => (b < 0 ? `অগ্রিম ${tk(-b)}` : `বাকি ${tk(b)}`);
+  const MAX = 30;
+  const shown = d.rows.slice(-MAX);
+  const lines: (string | null)[] = [
+    `*${s.businessName}*`,
+    `*স্টেটমেন্ট* — ${c.name || c.mobile}`,
+    d.start ? `সময়কাল: ${formatDate(d.start)} – ${formatDate(d.end)}` : null,
+    '',
+    d.from ? `প্রারম্ভিক: ${bal(d.opening)}` : null,
+    d.rows.length > MAX ? `(আগের ${d.rows.length - MAX}টি লেনদেন বাদ — পুরোটা PDF-এ)` : null,
+    ...shown.map((r) =>
+      r.kind === 'bill'
+        ? `${formatDate(r.date)} ইনভয়েস ${s.invoicePrefix}${r.refNo}: +${tk(r.debit)} → ${bal(r.balance)}`
+        : `${formatDate(r.date)} পেমেন্ট ${s.receiptPrefix}${r.refNo}: −${tk(r.credit)} → ${bal(r.balance)}`,
+    ),
+    '',
+    `মোট বিল: ${tk(d.totalDebit)}`,
+    `মোট জমা: ${tk(d.totalCredit)}`,
+    `*${d.closing < 0 ? `অগ্রিম জমা আছে: ${tk(-d.closing)}` : d.closing > 0 ? `মোট পাওনা: ${tk(d.closing)}` : 'কোনো বাকি নেই ✅'}*`,
+    s.paymentInfo && d.closing > 0 ? `\n*পেমেন্টের তথ্য:*\n${s.paymentInfo}` : null,
+    '',
+    s.footerNote || 'ধন্যবাদ।',
+  ];
+  return lines.filter((l) => l != null).join('\n');
+}
