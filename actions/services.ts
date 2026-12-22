@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth';
+import { dbErrorText } from '@/lib/db';
 import { round2 } from '@/lib/format';
 import { isHttpUrl } from '@/lib/drive';
 import { addServices, deleteService as dbDelete, setServiceActive, setServicePublic, upsertService } from '@/lib/queries';
@@ -39,7 +40,7 @@ export async function saveService(payload: z.input<typeof schema>): Promise<Resu
     return { ok: true };
   } catch (e) {
     console.error(e);
-    return { ok: false, error: 'সেভ করতে সমস্যা হয়েছে। Neon-এ নতুন schema.sql চালানো হয়েছে তো?' };
+    return { ok: false, error: dbErrorText(e) };
   }
 }
 
