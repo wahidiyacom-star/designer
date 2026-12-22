@@ -27,3 +27,13 @@ export function openLink(url: string): string {
 }
 
 export const isHttpUrl = (u: string) => !u || /^https?:\/\/\S+$/i.test(u.trim());
+
+/** Behance প্রজেক্ট পেজের লিংক (behance.net/gallery/১২৩৪৫/…) থেকে প্রজেক্ট ID — ছবির সরাসরি লিংক হলে null */
+export function behanceProjectId(url: string): string | null {
+  const m = /behance\.net\/(?:gallery|embed\/project)\/(\d{5,})/i.exec((url || '').trim());
+  return m ? m[1] : null;
+}
+
+/** Behance প্রজেক্ট পেজের ভেতরে দেখানোর (embed) ঠিকানা */
+export const behanceEmbed = (id: string) => `https://www.behance.net/embed/project/${id}?ilo0=1`;
+export const behanceLink = (id: string) => `https://www.behance.net/gallery/${id}`;

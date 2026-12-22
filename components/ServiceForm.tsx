@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { saveService } from '@/actions/services';
-import { imageSrc } from '@/lib/drive';
+import { behanceProjectId, imageSrc } from '@/lib/drive';
 import { formatMoney, parseNum } from '@/lib/format';
 import type { Service } from '@/lib/queries';
 import GalleryUpload from './GalleryUpload';
@@ -50,7 +50,7 @@ export default function ServiceForm({ service }: { service?: Service | null }) {
   const rate = parseNum(d.rate);
   const cmp = parseNum(d.compareRate);
   const off = cmp > rate && rate > 0 ? Math.round(((cmp - rate) / cmp) * 100) : 0;
-  const thumb = imageSrc(d.imageUrl || d.gallery[0] || '', 600);
+  const thumb = imageSrc(d.imageUrl || d.gallery.find((u) => !behanceProjectId(u)) || '', 600);
   const features = d.description.split('\n').map((l) => l.trim()).filter(Boolean);
 
   return (

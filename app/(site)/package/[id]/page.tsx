@@ -4,7 +4,7 @@ import PackageCarousel from '@/components/site/PackageCarousel';
 import PackageGallery from '@/components/site/PackageGallery';
 import PortfolioCard from '@/components/site/PortfolioCard';
 import ShareRow from '@/components/site/ShareRow';
-import { imageSrc } from '@/lib/drive';
+import { behanceEmbed, behanceLink, behanceProjectId, imageSrc } from '@/lib/drive';
 import { formatMoney } from '@/lib/format';
 import { getSettings } from '@/lib/settings';
 import { bumpServiceView, publicService, publicServices, relatedPortfolio } from '@/lib/site';
@@ -21,7 +21,7 @@ async function load(params: P['params']) {
 export async function generateMetadata({ params }: P) {
   const sv = await load(params);
   if (!sv) return { title: 'প্যাকেজ' };
-  const img = imageSrc(sv.gallery[0] || sv.imageUrl, 1200);
+  const img = imageSrc(sv.gallery.find((u) => !behanceProjectId(u)) || sv.imageUrl, 1200);
   const desc = (sv.description || sv.details).replace(/\s+/g, ' ').slice(0, 160);
   const keywords = sv.tags.split(/[,،]/).map((t) => t.trim()).filter(Boolean);
   return { title: sv.name, description: desc, keywords, openGraph: { title: sv.name, description: desc, images: img ? [img] : [] }, twitter: { card: 'summary_large_image' } };
@@ -45,7 +45,9 @@ export default async function PackagePage({ params }: P) {
   ]);
   const wa = waNumber(s.siteWhatsapp || s.phone);
   const ask = encodeURIComponent(`আসসালামু আলাইকুম, "${sv.name}" প্যাকেজ সম্পর্কে জানতে চাই।`);
-  const images = sv.gallery.length ? sv.gallery : sv.imageUrl ? [sv.imageUrl] : [];
+  const behance = sv.gallery.map(behanceProjectId).filter((x): x is string => Boolean(x));
+  const pics = sv.gallery.filter((u) => !behanceProjectId(u));
+  const images = pics.length ? pics : sv.imageUrl ? [sv.imageUrl] : [];
   const features = sv.description.split('\n').map((l) => l.replace(/^[\s•\-*✓✔]+/, '').trim()).filter(Boolean);
   const off = sv.compareRate > sv.rate && sv.rate > 0 ? Math.round(((sv.compareRate - sv.rate) / sv.compareRate) * 100) : 0;
   const others = all.filter((x) => x.id !== sv.id);
@@ -139,6 +141,20 @@ export default async function PackagePage({ params }: P) {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {behance.length > 0 && (
+          <div className="pd-section">
+            <div className="d-flex justify-content-between align-items-end gap-2 mb-2">
+              <h2 className="pd-h2 mb-0">Behance-এ পুরো কাজ</h2>
+              <a href={behanceLink(behance[0])} target="_blank" rel="noreferrer" className="small text-decoration-none">Behance-এ খুলুন ↗</a>
+            </div>
+            {behance.map((id) => (
+              <div className="pd-behance" key={id}>
+                <iframe src={behanceEmbed(id)} title={`${sv.name} — Behance`} loading="lazy" allowFullScreen allow="clipboard-write" referrerPolicy="strict-origin-when-cross-origin" />
+              </div>
+            ))}
           </div>
         )}
 

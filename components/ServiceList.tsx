@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { addStarterServices, deleteService, toggleService, toggleServicePublic } from '@/actions/services';
-import { imageSrc } from '@/lib/drive';
+import { behanceProjectId, imageSrc } from '@/lib/drive';
 import { formatMoney } from '@/lib/format';
 import type { Service } from '@/lib/queries';
 
@@ -55,7 +55,7 @@ export default function ServiceList({ services, empty }: { services: Service[]; 
             </thead>
             <tbody>
               {services.map((s) => {
-                const img = imageSrc(s.imageUrl || s.gallery[0] || '', 160);
+                const img = imageSrc(s.imageUrl || s.gallery.find((u) => !behanceProjectId(u)) || '', 160);
                 return (
                   <tr key={s.id} className={s.active ? '' : 'svc-off'}>
                     <td>

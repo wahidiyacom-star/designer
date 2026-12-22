@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { uploadThumb } from '@/actions/upload';
-import { driveId, imageSrc, isHttpUrl } from '@/lib/drive';
+import { behanceProjectId, driveId, imageSrc, isHttpUrl } from '@/lib/drive';
 import { shrink } from './ThumbUpload';
 
 /** প্যাকেজের বড় ছবির গ্যালারি: একসাথে কয়েকটা আপলোড (Blob) বা Drive লিংক, ক্রম বদলানো, মোছা */
@@ -43,6 +43,8 @@ export default function GalleryUpload({ value, onChange, max = 12 }: { value: st
     if (!u) return;
     if (!isHttpUrl(u)) return setError('লিংক সঠিক নয়।');
     if ((u.includes('drive.google') || u.includes('docs.google')) && !driveId(u)) return setError('Drive-এ ছবির ওপর ডান-ক্লিক → Share → Copy link দিন।');
+    if (/behance\.net/i.test(u) && !behanceProjectId(u) && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(u))
+      return setError('Behance-এর প্রজেক্ট লিংক (behance.net/gallery/…) অথবা ছবির ওপর ডান-ক্লিক → “Copy image address” দিন।');
     if (value.length >= max) return setError(`সর্বোচ্চ ${max}টি ছবি।`);
     onChange([...value, u]);
     setLink('');
@@ -62,8 +64,15 @@ export default function GalleryUpload({ value, onChange, max = 12 }: { value: st
       <div className="gal-edit">
         {value.map((u, i) => (
           <div className="gal-item" key={u + i}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageSrc(u, 300)} alt="" referrerPolicy="no-referrer" />
+            {behanceProjectId(u) ? (
+              <a className="gal-be" href={u} target="_blank" rel="noreferrer" title="Behance প্রজেক্ট — পেজে পুরোটা দেখাবে">
+                <b>Bē</b>
+                <small>প্রজেক্ট</small>
+              </a>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageSrc(u, 300)} alt="" referrerPolicy="no-referrer" />
+            )}
             {i === 0 && <span className="gal-first">প্রথম</span>}
             <div className="gal-tools">
               <button type="button" disabled={i === 0} onClick={() => move(i, -1)} title="আগে">‹</button>
@@ -80,7 +89,7 @@ export default function GalleryUpload({ value, onChange, max = 12 }: { value: st
       </div>
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
       <div className="input-group input-group-sm mt-2">
-        <input className="form-control" value={link} placeholder="অথবা Google Drive-এর বড় মকআপ লিংক" onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLink())} />
+        <input className="form-control" value={link} placeholder="অথবা Google Drive / Behance লিংক" onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLink())} />
         <button type="button" className="btn btn-light border" onClick={addLink}>যোগ</button>
       </div>
       {error && <div className="small text-danger mt-1">{error}</div>}
