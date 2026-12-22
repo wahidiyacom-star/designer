@@ -3,11 +3,11 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db, type Row } from './db';
 
-// ক্লায়েন্ট পোর্টালের লগইন — অ্যাডমিনের লগইন থেকে সম্পূর্ণ আলাদা কুকি
+// ক্লায়েন্ট পোর্টাল — শুধু মোবাইল নম্বর দিয়ে লগইন (মালিকের সিদ্ধান্ত অনুযায়ী পাসওয়ার্ড নেই)।
+// অ্যাডমিনের লগইন থেকে সম্পূর্ণ আলাদা কুকি; ক্লায়েন্ট কখনো অ্যাডমিন অংশে ঢুকতে পারে না।
+// portal_pin_hash এখানে "লগইনের গোপন চাবি": বদলালে সেই ক্লায়েন্টের সব ডিভাইস থেকে লগআউট।
 const COOKIE = 'jcg_client';
-const MAX_AGE_SEC = 30 * 24 * 60 * 60;
-const MAX_FAILS = 5;
-const LOCK_MIN = 15;
+const MAX_AGE_SEC = 365 * 24 * 60 * 60; // ১ বছর মনে রাখবে
 
 const enc = new TextEncoder();
 
@@ -26,48 +26,46 @@ function safeEqual(a: string, b: string) {
   return d === 0;
 }
 
-export const hashPin = (mobile: string, pin: string) => hmac(`pin:${mobile}:${pin}`);
-
-/** ৬ অঙ্কের র‍্যান্ডম PIN */
-export function newPin(): string {
-  const a = new Uint32Array(1);
+function randomKey(): string {
+  const a = new Uint8Array(16);
   crypto.getRandomValues(a);
-  return String(100000 + (a[0] % 900000));
+  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export type PortalClient = { id: number; mobile: string; name: string; company: string };
 
-type LoginResult = { ok: true } | { ok: false; error: string };
+export type MobileLoginResult = { ok: true } | { ok: false; needName: true } | { ok: false; error: string };
 
-/** মোবাইল + PIN যাচাই; ভুল হলে গণনা, ৫ বার ভুলে ১৫ মিনিট বন্ধ */
-export async function verifyClientLogin(mobile: string, pin: string): Promise<LoginResult> {
+/**
+ * মোবাইল নম্বর দিয়ে লগইন।
+ * নম্বরটি আগে না থাকলে: নাম না দিলে needName ফেরত দেয়; নাম দিলে নতুন অ্যাকাউন্ট খুলে লগইন করায়।
+ */
+export async function loginWithMobile(mobile: string, newName: string): Promise<MobileLoginResult> {
   const sql = db();
-  const rows = (await sql`
-    select id, portal_enabled, portal_pin_hash, locked_until > now() as locked
-    from customers where mobile = ${mobile}`) as Row[];
-  const r = rows[0];
-  const generic = { ok: false as const, error: 'মোবাইল নম্বর বা PIN সঠিক নয়।' };
-  if (!r) return generic;
-  if (r.locked) return { ok: false, error: `অনেকবার ভুল PIN দেওয়া হয়েছে। ${LOCK_MIN} মিনিট পর আবার চেষ্টা করুন।` };
-  if (!r.portal_enabled || !r.portal_pin_hash) return { ok: false, error: 'এই নম্বরে পোর্টাল চালু করা হয়নি। আমাদের সাথে যোগাযোগ করুন।' };
-
-  const hash = await hashPin(mobile, pin);
-  if (!safeEqual(hash, String(r.portal_pin_hash))) {
-    await sql`
-      update customers set failed_logins = failed_logins + 1,
-        locked_until = case when failed_logins + 1 >= ${MAX_FAILS} then now() + ${`${LOCK_MIN} minutes`}::interval else locked_until end
-      where id = ${Number(r.id)}::bigint`;
-    return generic;
+  let rows = (await sql`select id, portal_blocked, portal_pin_hash from customers where mobile = ${mobile}`) as Row[];
+  if (!rows.length) {
+    if (!newName) return { ok: false, needName: true };
+    rows = (await sql`
+      insert into customers (mobile, name) values (${mobile}, ${newName})
+      on conflict (mobile) do update set updated_at = now()
+      returning id, portal_blocked, portal_pin_hash`) as Row[];
   }
-  await sql`update customers set failed_logins = 0, locked_until = null where id = ${Number(r.id)}::bigint`;
-  await createClientSession(Number(r.id), String(r.portal_pin_hash));
+  const r = rows[0];
+  if (r.portal_blocked) return { ok: false, error: 'এই নম্বরের পোর্টাল বন্ধ রাখা হয়েছে। আমাদের সাথে যোগাযোগ করুন।' };
+  let key = String(r.portal_pin_hash ?? '');
+  if (!key) {
+    key = randomKey();
+    await sql`update customers set portal_pin_hash = ${key} where id = ${Number(r.id)}::bigint and portal_pin_hash = ''`;
+    const again = (await sql`select portal_pin_hash from customers where id = ${Number(r.id)}::bigint`) as Row[];
+    key = String(again[0].portal_pin_hash);
+  }
+  await createClientSession(Number(r.id), key);
   return { ok: true };
 }
 
-// PIN বদলালে বা পোর্টাল বন্ধ করলে পুরনো লগইন আপনাআপনি বাতিল
-async function createClientSession(id: number, pinHash: string) {
+async function createClientSession(id: number, key: string) {
   const exp = Date.now() + MAX_AGE_SEC * 1000;
-  const sig = await hmac(`client:${id}:${exp}:${pinHash}`);
+  const sig = await hmac(`client:${id}:${exp}:${key}`);
   (await cookies()).set(COOKIE, `${id}.${exp}.${sig}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -89,9 +87,9 @@ export async function getPortalClient(): Promise<PortalClient | null> {
   const exp = Number(expS);
   if (!Number.isInteger(id) || !Number.isFinite(exp) || exp < Date.now() || !sig) return null;
   const rows = (await db()`
-    select id, mobile, name, company, portal_enabled, portal_pin_hash from customers where id = ${id}::bigint`) as Row[];
+    select id, mobile, name, company, portal_blocked, portal_pin_hash from customers where id = ${id}::bigint`) as Row[];
   const r = rows[0];
-  if (!r || !r.portal_enabled || !r.portal_pin_hash) return null;
+  if (!r || r.portal_blocked || !r.portal_pin_hash) return null;
   if (!safeEqual(sig, await hmac(`client:${id}:${exp}:${r.portal_pin_hash}`))) return null;
   return { id, mobile: String(r.mobile), name: String(r.name ?? ''), company: String(r.company ?? '') };
 }
@@ -104,16 +102,12 @@ export async function requireClient(): Promise<PortalClient> {
 
 // ---------- অ্যাডমিনের জন্য ----------
 
-/** নতুন PIN তৈরি করে পোর্টাল চালু — PIN শুধু একবার ফেরত দেওয়া হয়, ডাটাবেসে থাকে হ্যাশ */
-export async function enablePortal(mobile: string): Promise<string | null> {
-  const pin = newPin();
-  const hash = await hashPin(mobile, pin);
-  const rows = (await db()`
-    update customers set portal_enabled = true, portal_pin_hash = ${hash}, failed_logins = 0, locked_until = null
-    where mobile = ${mobile} returning id`) as Row[];
-  return rows.length ? pin : null;
+/** পোর্টাল বন্ধ / চালু — বন্ধ করলে সাথে সাথে লগআউট */
+export async function setPortalBlocked(mobile: string, blocked: boolean) {
+  await db()`update customers set portal_blocked = ${blocked}::boolean, portal_pin_hash = '' where mobile = ${mobile}`;
 }
 
-export async function disablePortal(mobile: string) {
-  await db()`update customers set portal_enabled = false, portal_pin_hash = '' where mobile = ${mobile}`;
+/** সব ডিভাইস থেকে লগআউট (চাবি মুছে দেওয়া — পরের লগইনে নতুন চাবি হবে) */
+export async function logoutEverywhere(mobile: string) {
+  await db()`update customers set portal_pin_hash = '' where mobile = ${mobile}`;
 }

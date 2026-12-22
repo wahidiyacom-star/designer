@@ -23,7 +23,7 @@ export default async function ClientEditPage({ searchParams }: { searchParams: P
         isEdit={!!c}
         initial={{ mobile: c?.mobile ?? '', name: c?.name ?? '', company: c?.company ?? '', email: c?.email ?? '', address: c?.address ?? '' }}
       />
-      {c && <PortalPanel mobile={c.mobile} name={c.name} enabled={c.portalEnabled} businessName={s.businessName} />}
+      {c && <PortalPanel mobile={c.mobile} name={c.name} blocked={c.portalBlocked} businessName={s.businessName} />}
     </>
   );
 }

@@ -57,7 +57,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
                   <Link className="btn btn-sm btn-primary" href={`/invoices/new?mobile=${client.mobile}`}>+ ইনভয়েস</Link>
                   <Link className="btn btn-sm btn-outline-primary" href={`/payments/new?mobile=${client.mobile}`}>+ পেমেন্ট</Link>
                   <Link className="btn btn-sm btn-light" href={`/print/statement?${printQs}`}>স্টেটমেন্ট প্রিন্ট</Link>
-                  <Link className="btn btn-sm btn-light" href={`/clients/edit?mobile=${client.mobile}`}>তথ্য এডিট / পোর্টাল {client.portalEnabled ? '✅' : ''}</Link>
+                  <Link className="btn btn-sm btn-light" href={`/clients/edit?mobile=${client.mobile}`}>তথ্য এডিট / পোর্টাল{client.portalBlocked ? ' (বন্ধ)' : ''}</Link>
                 </div>
               </div>
             </div>

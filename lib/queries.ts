@@ -98,7 +98,7 @@ export type Client = {
   due: number;
   totalBill: number;
   totalPaid: number;
-  portalEnabled: boolean;
+  portalBlocked: boolean;
 };
 
 export type ClientBalance = {
@@ -184,7 +184,7 @@ export async function clientOptions(): Promise<{ mobile: string; label: string }
 
 export async function getClient(mobile: string): Promise<Client | null> {
   const rows = (await db()`
-    select c.id, c.mobile, c.name, c.company, c.email, c.address, c.portal_enabled,
+    select c.id, c.mobile, c.name, c.company, c.email, c.address, c.portal_blocked,
            cb.due::float8 as due, cb.total_bill::float8 as total_bill, cb.total_paid::float8 as total_paid
     from customers c join customer_balances cb on cb.id = c.id
     where c.mobile = ${mobile}`) as Row[];
@@ -200,7 +200,7 @@ export async function getClient(mobile: string): Promise<Client | null> {
     due: n(r.due),
     totalBill: n(r.total_bill),
     totalPaid: n(r.total_paid),
-    portalEnabled: Boolean(r.portal_enabled),
+    portalBlocked: Boolean(r.portal_blocked),
   };
 }
 
